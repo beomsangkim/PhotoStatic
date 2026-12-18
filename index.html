@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="사진 폴더의 EXIF로 촬영 습관을 봅니다. 사진은 서버로 전송되지 않습니다." />
-    <meta name="theme-color" content="#0A0B0A" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <script>
+      try { if (localStorage.getItem("exif-log-theme") === "dark") document.documentElement.dataset.theme = "dark" } catch (e) {}
+    </script>
     <title>EXIF LOG</title>
   </head>
   <body>

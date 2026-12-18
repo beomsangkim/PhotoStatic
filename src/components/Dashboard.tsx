@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, Plus, RotateCcw, X } from 'lucide-react'
+import { ChevronDown, FolderOpen, Plus, RotateCcw, X } from 'lucide-react'
 import type { CardTheme, Filters, YearFilter } from '../types/exif'
 import type { ExifParser } from '../hooks/useExifParser'
 import { mergeShots } from '../lib/merge'
@@ -7,7 +7,7 @@ import { applyFilters, computeStats, filterLabel, filterOptions, pruneFilters, t
 import { formatHourRange, formatInt, formatPeriod } from '../lib/format'
 import { WEEKDAYS_KO } from '../lib/theme'
 import { delay } from '../lib/motion'
-import { Button, Logo, Section } from './ui'
+import { Button, Card, Header, Section } from './ui'
 import { FolderInput } from './FolderInput'
 import { ReadoutStrip } from './Readout'
 import { SkipList } from './SkipList'
@@ -52,77 +52,87 @@ export function Dashboard({ p }: { p: ExifParser }) {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-bg px-6">
-        <div className="flex items-center gap-3">
-          <Logo />
-          {p.isSample && <span className="rounded border border-line px-1.5 py-0.5 text-[11px] text-ink2">샘플 데이터</span>}
-        </div>
-        <div className="flex gap-2">
-          {p.isSample ? (
-            <Button size="sm" onClick={p.reset}>
-              내 사진으로 분석
-            </Button>
-          ) : (
-            <Button size="sm" onClick={() => input.current?.click()}>
-              <Plus /> 폴더 추가
-            </Button>
-          )}
-          <Button size="sm" onClick={p.reset}>
-            <RotateCcw /> 새로 분석
+      <Header>
+        {p.isSample && <span className="hidden rounded-md border border-line bg-sunken px-2 py-1 text-xs text-ink2 sm:inline">샘플 데이터</span>}
+        {p.isSample ? (
+          <Button size="sm" onClick={p.reset} aria-label="내 사진으로 분석">
+            <FolderOpen /> <span className="max-sm:sr-only">내 사진으로 분석</span>
           </Button>
-        </div>
-      </header>
+        ) : (
+          <Button size="sm" onClick={() => input.current?.click()}>
+            <Plus /> <span className="max-sm:sr-only">폴더 추가</span>
+          </Button>
+        )}
+        <Button size="sm" onClick={p.reset}>
+          <RotateCcw /> <span className="max-sm:sr-only">새로 분석</span>
+        </Button>
+      </Header>
       <FolderInput ref={input} onFiles={(files) => files.length && p.add(files)} />
 
-      <div className="mx-auto grid max-w-[1440px] gap-x-10 px-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <main className="min-w-0 pt-8 pb-16">
-          <div className="anim-rise">
-            <div className="num text-[28px] font-medium tracking-tight">{formatPeriod(s.period) ?? '날짜 정보 없음'}</div>
-            <div className="mt-1 text-[13px] text-ink2">
-              <b className="num font-medium text-ink">{formatInt(s.shots)}</b>컷 · 파일 <span className="num">{formatInt(s.files)}</span> · 스킵{' '}
-              <span className="num">{formatInt(skipped.length)}</span>
-              {skipped.length > 0 && (
-                <>
-                  {' · '}
-                  <button type="button" aria-expanded={showSkips} onClick={() => setShowSkips((v) => !v)} className="text-ink underline decoration-bar underline-offset-3 hover:decoration-ink">
-                    스킵 목록
-                  </button>
-                </>
-              )}
-            </div>
+      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 pt-6 pb-12 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <main className="min-w-0 space-y-4">
+          <Card className="anim-rise px-[22px] py-5">
+            <h1 className="num text-[28px] font-medium tracking-tight">{formatPeriod(s.period) ?? '날짜 정보 없음'}</h1>
+            <dl className="mt-2.5 flex flex-wrap gap-x-7 gap-y-2">
+              <div>
+                <dt className="text-[13px] text-ink3">사진</dt>
+                <dd className="text-[17px] font-semibold">
+                  <span className="num">{formatInt(s.shots)}</span>컷
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-ink3">파일</dt>
+                <dd className="num text-[17px] font-semibold">{formatInt(s.files)}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-ink3">건너뛴 파일</dt>
+                <dd className="text-[17px] font-semibold">
+                  <span className="num">{formatInt(skipped.length)}</span>
+                  {skipped.length > 0 && (
+                    <button type="button" aria-expanded={showSkips} onClick={() => setShowSkips((v) => !v)} className="ml-2 text-sm font-medium underline underline-offset-3 hover:text-ink2">
+                      {showSkips ? '목록 닫기' : '목록 보기'}
+                    </button>
+                  )}
+                </dd>
+              </div>
+            </dl>
             {showSkips && skipped.length > 0 && <SkipList items={skipped} />}
-          </div>
 
-          <div className="anim-rise mt-6 flex flex-wrap items-center gap-2" style={delay(40)}>
-            <Chip on={f.folder === null} onClick={() => setF({ ...f, folder: null })}>
-              전체 폴더
-            </Chip>
-            {opts.folders.map((o) => (
-              <Chip key={o.value} on={f.folder === o.value} onClick={() => setF({ ...f, folder: f.folder === o.value ? null : o.value })} onRemove={() => p.removeFolder(o.value)} removeLabel={`${o.value} 폴더 빼기`}>
-                {o.value} <span className="num text-ink2">{formatInt(o.count)}</span>
-              </Chip>
-            ))}
-            <span className="mx-1 h-5 w-px bg-line" />
-            <Select label="카메라" value={f.camera ?? ''} onChange={(v) => setF({ ...f, camera: v || null })}>
-              <option value="">전체</option>
-              {opts.cameras.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.value} ({formatInt(o.count)})
-                </option>
-              ))}
-            </Select>
-            <Select label="연도" value={yearValue} onChange={(v) => setF({ ...f, year: parseYear(v) })}>
-              <option value="">전체</option>
-              {opts.years.map((o) => (
-                <option key={String(o.value)} value={String(o.value)}>
-                  {o.value === 'none' ? '날짜 없음' : o.value} ({formatInt(o.count)})
-                </option>
-              ))}
-            </Select>
-          </div>
+            <div className="mt-[18px] flex flex-wrap items-center gap-x-3 gap-y-2.5 border-t border-line pt-4">
+              <span className="text-[13px] text-ink3">폴더</span>
+              <div className="flex max-w-full flex-wrap overflow-hidden rounded-md border border-control">
+                <FolderItem on={f.folder === null} onClick={() => setF({ ...f, folder: null })}>
+                  전체
+                </FolderItem>
+                {opts.folders.map((o) => (
+                  <FolderItem key={o.value} on={f.folder === o.value} onClick={() => setF({ ...f, folder: f.folder === o.value ? null : o.value })} onRemove={() => p.removeFolder(o.value)} removeLabel={`${o.value} 폴더 빼기`}>
+                    {o.value} <span className="num font-normal">{formatInt(o.count)}</span>
+                  </FolderItem>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2.5 sm:ml-2">
+              <Select label="카메라" value={f.camera ?? ''} onChange={(v) => setF({ ...f, camera: v || null })}>
+                <option value="">전체</option>
+                {opts.cameras.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.value} ({formatInt(o.count)})
+                  </option>
+                ))}
+              </Select>
+              <Select label="연도" value={yearValue} onChange={(v) => setF({ ...f, year: parseYear(v) })}>
+                <option value="">전체</option>
+                {opts.years.map((o) => (
+                  <option key={String(o.value)} value={String(o.value)}>
+                    {o.value === 'none' ? '날짜 없음' : o.value} ({formatInt(o.count)})
+                  </option>
+                ))}
+              </Select>
+              </div>
+            </div>
+          </Card>
 
           {p.error && (
-            <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded border border-line bg-panel px-4 py-3 text-[13px]">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-control bg-panel px-[22px] py-3.5 text-sm">
               <span>{p.error}</span>
               <Button size="sm" onClick={p.start}>
                 다시 시도
@@ -131,23 +141,23 @@ export function Dashboard({ p }: { p: ExifParser }) {
           )}
 
           {s.shots === 0 ? (
-            <div className="mt-16 border-t border-line pt-10 text-center">
-              <div className="text-[15px]">해당 조건의 사진이 없습니다</div>
+            <Card className="px-6 py-12 text-center">
+              <div className="text-base font-medium">해당 조건의 사진이 없습니다</div>
               <Button className="mt-4" size="sm" onClick={() => setF(ALL)}>
                 필터 초기화
               </Button>
-            </div>
+            </Card>
           ) : (
             <>
-              <div className="anim-rise mt-8" style={delay(80)}>
+              <div className="anim-rise" style={delay(80)}>
                 <ReadoutStrip s={s} />
               </div>
-              <div className="anim-rise mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2" style={delay(140)}>
-                <Section title="화각" sub={s.focalFallbackRatio > 0.2 ? '35mm 환산 · 일부 실제 초점거리 기준' : '35mm 환산'}>
-                  <HBarList data={s.focalBins} labelWidth={72} monoLabels />
+              <div className="anim-rise grid gap-4 md:grid-cols-2" style={delay(140)}>
+                <Section title="화각" sub={s.focalFallbackRatio > 0.2 ? '35mm 환산, 일부는 실제 초점거리 기준' : '35mm 환산'}>
+                  <HBarList data={s.focalBins} labelWidth={80} monoLabels />
                 </Section>
                 <Section title="렌즈" sub={`${formatInt(lensKinds)}종`}>
-                  <HBarList data={s.lensShares} labelWidth={180} />
+                  <HBarList data={s.lensShares} labelWidth={190} />
                 </Section>
                 <Section title="조리개" sub="가까운 스톱">
                   <StopColumns data={s.apertureStops} />
@@ -156,38 +166,38 @@ export function Dashboard({ p }: { p: ExifParser }) {
                   <StopColumns data={s.shutterStops} />
                 </Section>
               </div>
-              <div className="anim-rise mt-10" style={delay(200)}>
+              <div className="anim-rise" style={delay(200)}>
                 <Section
-                  title="촬영 시간대 · 요일"
+                  title="촬영 시간대와 요일"
                   sub={
                     s.peakHour !== null && (
                       <>
-                        피크 <span className="num text-ink">{formatHourRange(s.peakHour)}</span>
-                        {s.peakWeekday !== null && ` · ${WEEKDAYS_KO[s.peakWeekday]}요일`}
+                        가장 많이 찍은 시간 <span className="num font-medium text-ink">{formatHourRange(s.peakHour)}</span>
+                        {s.peakWeekday !== null && `, ${WEEKDAYS_KO[s.peakWeekday]}요일`}
                       </>
                     )
                   }
                 >
-                  {s.peakHour === null ? <div className="text-[13px] text-ink3">촬영 시각 정보가 없습니다</div> : <HourHeatmap heat={s.heat} hours={s.hours} />}
+                  {s.peakHour === null ? <div className="text-sm text-ink2">촬영 시각 정보가 없습니다</div> : <HourHeatmap heat={s.heat} hours={s.hours} />}
                 </Section>
               </div>
             </>
           )}
         </main>
 
-        <aside className="pb-16 lg:pt-8">
-          <div className="anim-rise lg:sticky lg:top-[88px]" style={delay(120)}>
+        <aside>
+          <div className="anim-rise lg:sticky lg:top-[84px]" style={delay(120)}>
             <CardRail data={card} theme={theme} onTheme={setTheme} />
           </div>
         </aside>
       </div>
 
       {toast && (
-        <div role="status" className="anim-rise fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded border border-line bg-panel px-4 py-2.5 text-[13px] text-ink2">
+        <div role="status" className="anim-rise fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-md bg-sel px-4 py-3 text-sm text-onsel shadow-lg">
           {toast} 폴더를 뺐습니다
           <button
             type="button"
-            className="text-ink underline underline-offset-3"
+            className="font-semibold underline underline-offset-3"
             onClick={() => {
               p.restoreFolder()
               setToast(null)
@@ -201,14 +211,14 @@ export function Dashboard({ p }: { p: ExifParser }) {
   )
 }
 
-function Chip({ on, onClick, onRemove, removeLabel, children }: { on: boolean; onClick: () => void; onRemove?: () => void; removeLabel?: string; children: React.ReactNode }) {
+function FolderItem({ on, onClick, onRemove, removeLabel, children }: { on: boolean; onClick: () => void; onRemove?: () => void; removeLabel?: string; children: React.ReactNode }) {
   return (
-    <span className={`inline-flex h-8 items-center rounded border text-[13px] ${on ? 'border-ink2 bg-line text-ink' : 'border-line text-ink2 hover:border-ink3'}`}>
-      <button type="button" aria-pressed={on} onClick={onClick} className={`flex h-full items-center gap-2 ${onRemove ? 'pr-1 pl-3' : 'px-3'}`}>
+    <span className={`-ml-px inline-flex h-9 items-center border-l border-control text-sm first:ml-0 first:border-l-0 ${on ? 'bg-sel font-semibold text-onsel' : 'text-ink2 hover:bg-sunken'}`}>
+      <button type="button" aria-pressed={on} onClick={onClick} className={`flex h-full items-center gap-2 ${onRemove ? 'pr-1 pl-3' : 'px-3.5'}`}>
         {children}
       </button>
       {onRemove && (
-        <button type="button" aria-label={removeLabel} onClick={onRemove} className="mr-1 rounded p-1 text-ink3 hover:text-ink">
+        <button type="button" aria-label={removeLabel} onClick={onRemove} className="mr-1.5 rounded p-1 opacity-75 hover:opacity-100">
           <X className="size-3.5" />
         </button>
       )}
@@ -218,12 +228,12 @@ function Chip({ on, onClick, onRemove, removeLabel, children }: { on: boolean; o
 
 function Select({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
   return (
-    <label className="relative inline-flex h-8 items-center gap-2 rounded border border-line pr-7 pl-3 text-[13px] hover:border-ink3">
+    <label className="relative inline-flex h-9 items-center gap-2.5 rounded-md border border-control bg-panel pr-8 pl-3 text-sm hover:bg-sunken">
       <span className="text-ink3">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[180px] appearance-none bg-transparent text-ink outline-none [&>option]:bg-panel">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[200px] appearance-none bg-transparent font-medium text-ink outline-none [&>option]:bg-panel">
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-ink3" />
+      <ChevronDown className="pointer-events-none absolute right-2.5 size-4 text-ink2" />
     </label>
   )
 }

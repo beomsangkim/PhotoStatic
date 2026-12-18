@@ -4,7 +4,7 @@ import type { CardData, CardTheme } from '../types/exif'
 import { downloadBlob, renderCardPng } from '../lib/exportPng'
 import { pngFileName } from '../lib/cardText'
 import { ScaledCard } from './StoryCard'
-import { Button, Logo, Segmented } from './ui'
+import { Button, Logo, Segmented, ThemeToggle } from './ui'
 
 const home = () => location.origin + location.pathname
 
@@ -31,7 +31,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
         <Logo />
-        <p className="text-[15px]">카드 링크를 읽을 수 없습니다</p>
+        <p className="text-base">카드 링크를 읽을 수 없습니다</p>
         <a href={home()} className="text-[13px] text-ink2 underline underline-offset-3">
           내 사진 분석하기 →
         </a>
@@ -56,8 +56,12 @@ export function MobileCardView({ data }: { data: CardData | null }) {
     <div className="mx-auto flex min-h-dvh max-w-[452px] flex-col px-4 pt-4 pb-8">
       <div className="flex items-center justify-between">
         <Logo />
+        <ThemeToggle />
+      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-sm font-semibold">카드 색</span>
         <Segmented
-          label="카드 테마"
+          label="카드 색"
           value={theme}
           onChange={setTheme}
           options={[
@@ -84,11 +88,11 @@ export function MobileCardView({ data }: { data: CardData | null }) {
         </Button>
       </div>
       {msg && (
-        <p role="alert" className="mt-2 text-xs text-ink2">
+        <p role="alert" className="mt-2 text-sm text-ink">
           {msg}
         </p>
       )}
-      <a href={home()} className="mt-6 text-center text-[13px] text-ink2 underline underline-offset-3">
+      <a href={home()} className="mt-6 text-center text-sm text-ink2 underline underline-offset-3">
         내 사진도 분석 →
       </a>
     </div>

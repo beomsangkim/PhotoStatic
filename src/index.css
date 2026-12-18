@@ -4,20 +4,43 @@
 @import "@fontsource/ibm-plex-mono/500.css";
 
 @theme {
-  --color-bg: #0A0B0A;
-  --color-panel: #141614;
-  --color-line: #262926;
-  --color-ink: #F2F5F2;
-  --color-ink2: #A3A9A3;
-  --color-ink3: #7F817F;
-  --color-bar: #616361;
-  --color-accent: #3DC963;
+  /* Light is the default screen theme; [data-theme=dark] overrides below. Keep in sync with SCREEN in src/lib/theme.ts. */
+  --color-bg: #EEF0F2;
+  --color-panel: #FFFFFF;
+  --color-sunken: #F5F6F8;
+  --color-line: #D6DADF;
+  --color-control: #8A919C;
+  --color-ink: #16181B;
+  --color-ink2: #4A515C;
+  --color-ink3: #5E6570;
+  --color-bar: #848B95;
+  --color-track: #ECEEF1;
+  --color-accent: #18803F;
+  --color-sel: #16181B;
+  --color-onsel: #FFFFFF;
   --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+:root[data-theme="dark"] {
+  --color-bg: #1B1C1E;
+  --color-panel: #242629;
+  --color-sunken: #1F2123;
+  --color-line: #3A3D42;
+  --color-control: #6E747D;
+  --color-ink: #E6E8EB;
+  --color-ink2: #B2B8C0;
+  --color-ink3: #9AA0A8;
+  --color-bar: #7C838C;
+  --color-track: #2E3135;
+  --color-accent: #3DB866;
+  --color-sel: #E6E8EB;
+  --color-onsel: #1B1C1E;
+  color-scheme: dark;
+}
+
 html, body { background: var(--color-bg); color: var(--color-ink); }
-body { font-family: var(--font-sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* Motion: short, ease-out, no bounce. Disabled for reduced-motion users. */

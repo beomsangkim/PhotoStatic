@@ -1,54 +1,99 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { Moon, Sun } from 'lucide-react'
+import { useTheme } from '../hooks/useTheme'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary'; size?: 'sm' | 'md' }
 
-/** Neutral buttons; the primary one is achromatic (ink on bg), never the accent green. */
+/** Neutral buttons; the primary one is achromatic (ink fill), never the accent green. */
 export function Button({ variant = 'default', size = 'md', className = '', ...p }: BtnProps) {
-  const v =
-    variant === 'primary'
-      ? 'bg-ink text-bg border-ink hover:bg-white'
-      : 'bg-panel text-ink border-line hover:border-ink3'
-  const s = size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm'
+  const v = variant === 'primary' ? 'bg-sel text-onsel border-sel hover:opacity-90' : 'bg-panel text-ink border-control hover:bg-sunken'
+  const s = size === 'sm' ? 'h-9 px-3 text-sm' : 'h-10 px-4 text-[15px]'
   return (
     <button
       type="button"
       {...p}
-      className={`inline-flex items-center justify-center gap-2 rounded border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${v} ${s} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md border whitespace-nowrap font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${v} ${s} ${className}`}
     />
   )
 }
 
 export function Logo() {
-  return <div className="num text-[13px] font-medium tracking-[.24em]">EXIF LOG</div>
+  return <div className="text-base font-bold tracking-tight whitespace-nowrap">EXIF LOG</div>
 }
 
-export function Section({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
+/** A bordered surface: groups one block of related content (NN/g common region). */
+export function Card({ className = '', children, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <section className="min-w-0 border-t border-line pt-4">
-      <h3 className="mb-4 flex items-baseline gap-2 text-[13px] font-semibold">
-        {title}
-        {sub && <span className="text-xs font-normal text-ink3">{sub}</span>}
-      </h3>
+    <div {...p} className={`rounded-[10px] border border-line bg-panel ${className}`}>
       {children}
-    </section>
+    </div>
   )
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function Section({ title, sub, children, className = '' }: { title: string; sub?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded border border-line p-0.5 text-xs">
-      {options.map((o) => (
+    <Card className={`min-w-0 px-[22px] py-5 ${className}`}>
+      <h3 className="mb-4 flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
+        {title}
+        {sub && <span className="text-[13px] font-normal text-ink3">{sub}</span>}
+      </h3>
+      {children}
+    </Card>
+  )
+}
+
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T
+  options: { value: T; label: ReactNode }[]
+  onChange: (v: T) => void
+  label: string
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex overflow-hidden rounded-md border border-control text-[13px]">
+      {options.map((o, i) => (
         <button
           key={o.value}
           type="button"
           role="radio"
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`rounded-[3px] px-2.5 py-1 ${o.value === value ? 'bg-line text-ink' : 'text-ink3 hover:text-ink2'}`}
+          className={`inline-flex h-8 items-center gap-1.5 px-3 whitespace-nowrap ${i ? 'border-l border-control' : ''} ${o.value === value ? 'bg-sel font-semibold text-onsel' : 'text-ink2 hover:bg-sunken'} [&_svg]:size-3.5`}
         >
           {o.label}
         </button>
       ))}
     </div>
+  )
+}
+
+export function ThemeToggle() {
+  const { theme, setTheme } = useTheme()
+  return (
+    <Segmented
+      label="화면 테마"
+      value={theme}
+      onChange={setTheme}
+      options={[
+        { value: 'light', label: <><Sun aria-hidden /><span className="max-sm:sr-only">라이트</span></> },
+        { value: 'dark', label: <><Moon aria-hidden /><span className="max-sm:sr-only">다크</span></> },
+      ]}
+    />
+  )
+}
+
+export function Header({ children }: { children?: ReactNode }) {
+  return (
+    <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between gap-3 border-b border-line bg-panel px-4 sm:px-7">
+      <Logo />
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        {children}
+      </div>
+    </header>
   )
 }

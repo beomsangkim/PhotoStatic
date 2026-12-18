@@ -1,14 +1,20 @@
-/** Palette D (spec §11). Keep in sync with @theme in index.css. */
-export const C = {
-  bg: '#0A0B0A',
-  panel: '#141614',
-  line: '#262926',
-  ink: '#F2F5F2',
-  ink2: '#A3A9A3',
-  ink3: '#7F817F',
-  bar: '#616361',
-  accent: '#3DC963',
+export type ScreenTheme = 'light' | 'dark'
+
+/** Screen palettes (spec §12). Keep in sync with the CSS variables in index.css. */
+export const SCREEN = {
+  light: {
+    bg: '#EEF0F2', panel: '#FFFFFF', line: '#D6DADF', control: '#8A919C',
+    ink: '#16181B', ink2: '#4A515C', ink3: '#5E6570', bar: '#848B95', accent: '#18803F',
+    heatEmpty: '#F3F4F6', heat: ['#D3ECDB', '#9FD5B0', '#5FB57E', '#2C8F51', '#146B34'],
+  },
+  dark: {
+    bg: '#1B1C1E', panel: '#242629', line: '#3A3D42', control: '#6E747D',
+    ink: '#E6E8EB', ink2: '#B2B8C0', ink3: '#9AA0A8', bar: '#7C838C', accent: '#3DB866',
+    heatEmpty: '#1F2123', heat: ['#2C3A31', '#2F5A3C', '#317C48', '#35A055', '#3DB866'],
+  },
 } as const
+
+export type ScreenPalette = (typeof SCREEN)[ScreenTheme]
 
 export const CARD_THEMES = {
   dark: { bg: '#0A0B0A', text: '#F2F5F2', t2: '#A3A9A3', t3: '#7F817F', line: '#262926', track: '#1E201E', accent: '#3DC963' },
