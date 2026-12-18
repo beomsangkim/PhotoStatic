@@ -2,9 +2,9 @@ import type { SkipReason, SkippedFile } from '../types/exif'
 import { formatInt } from '../lib/format'
 
 const REASON: Record<SkipReason, string> = {
-  'no-exif': 'EXIF 없음',
-  unsupported: '읽을 수 없는 형식',
-  'read-error': '파일 읽기 오류',
+  'no-exif': '사진 정보(EXIF) 없음',
+  unsupported: '지원하지 않는 형식',
+  'read-error': '파일을 읽지 못함',
 }
 
 export function SkipList({ items }: { items: SkippedFile[] }) {

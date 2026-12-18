@@ -21,7 +21,7 @@ export function CardRail({ data, theme, onTheme }: { data: CardData; theme: Card
     try {
       downloadBlob(await renderCardPng(card.current), pngFileName())
     } catch {
-      setErr('이미지를 만들지 못했습니다. 다시 시도해 주세요')
+      setErr('이미지를 만들지 못했어요. 한 번 더 눌러 주세요')
     } finally {
       setBusy(false)
     }
@@ -47,10 +47,10 @@ export function CardRail({ data, theme, onTheme }: { data: CardData; theme: Card
           <Download /> {busy ? '만드는 중…' : 'PNG 저장'}
         </Button>
         <Button onClick={() => setQr(buildShareUrl(data))}>
-          <Smartphone /> 휴대폰으로
+          <Smartphone /> 휴대폰으로 보내기
         </Button>
       </div>
-      <div className="mt-2.5 text-[13px] text-ink3">1080 × 1920 PNG. 지금 고른 필터가 반영됩니다.</div>
+      <div className="mt-2.5 text-[13px] text-ink3">지금 고른 필터 결과로 만들어요. 1080×1920 PNG</div>
       {err && (
         <div role="alert" className="mt-2 text-[13px] text-ink">
           {err}

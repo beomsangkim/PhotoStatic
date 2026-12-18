@@ -55,8 +55,8 @@ export function Dashboard({ p }: { p: ExifParser }) {
       <Header>
         {p.isSample && <span className="hidden rounded-md border border-line bg-sunken px-2 py-1 text-xs text-ink2 sm:inline">샘플 데이터</span>}
         {p.isSample ? (
-          <Button size="sm" onClick={p.reset} aria-label="내 사진으로 분석">
-            <FolderOpen /> <span className="max-sm:sr-only">내 사진으로 분석</span>
+          <Button size="sm" onClick={p.reset} aria-label="내 사진 분석하기">
+            <FolderOpen /> <span className="max-sm:sr-only">내 사진 분석하기</span>
           </Button>
         ) : (
           <Button size="sm" onClick={() => input.current?.click()}>
@@ -64,15 +64,15 @@ export function Dashboard({ p }: { p: ExifParser }) {
           </Button>
         )}
         <Button size="sm" onClick={p.reset}>
-          <RotateCcw /> <span className="max-sm:sr-only">새로 분석</span>
+          <RotateCcw /> <span className="max-sm:sr-only">처음부터 다시</span>
         </Button>
       </Header>
       <FolderInput ref={input} onFiles={(files) => files.length && p.add(files)} />
 
-      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 pt-6 pb-12 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mx-auto grid max-w-[1440px] gap-6 grid-cols-[minmax(0,1fr)] px-4 pt-6 pb-12 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px]">
         <main className="min-w-0 space-y-4">
           <Card className="anim-rise px-[22px] py-5">
-            <h1 className="num text-[28px] font-medium tracking-tight">{formatPeriod(s.period) ?? '날짜 정보 없음'}</h1>
+            <h1 className="num text-[28px] font-medium tracking-tight">{formatPeriod(s.period) ?? '촬영 날짜 없음'}</h1>
             <dl className="mt-2.5 flex flex-wrap gap-x-7 gap-y-2">
               <div>
                 <dt className="text-[13px] text-ink3">사진</dt>
@@ -105,7 +105,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
                   전체
                 </FolderItem>
                 {opts.folders.map((o) => (
-                  <FolderItem key={o.value} on={f.folder === o.value} onClick={() => setF({ ...f, folder: f.folder === o.value ? null : o.value })} onRemove={() => p.removeFolder(o.value)} removeLabel={`${o.value} 폴더 빼기`}>
+                  <FolderItem key={o.value} on={f.folder === o.value} onClick={() => setF({ ...f, folder: f.folder === o.value ? null : o.value })} onRemove={() => p.removeFolder(o.value)} removeLabel={`${o.value} 폴더를 결과에서 빼기`}>
                     {o.value} <span className="num font-normal">{formatInt(o.count)}</span>
                   </FolderItem>
                 ))}
@@ -142,9 +142,9 @@ export function Dashboard({ p }: { p: ExifParser }) {
 
           {s.shots === 0 ? (
             <Card className="px-6 py-12 text-center">
-              <div className="text-base font-medium">해당 조건의 사진이 없습니다</div>
+              <div className="text-base font-medium">이 조건에 맞는 사진이 없어요</div>
               <Button className="mt-4" size="sm" onClick={() => setF(ALL)}>
-                필터 초기화
+                필터 모두 해제
               </Button>
             </Card>
           ) : (
@@ -153,16 +153,16 @@ export function Dashboard({ p }: { p: ExifParser }) {
                 <ReadoutStrip s={s} />
               </div>
               <div className="anim-rise grid gap-4 md:grid-cols-2" style={delay(140)}>
-                <Section title="화각" sub={s.focalFallbackRatio > 0.2 ? '35mm 환산, 일부는 실제 초점거리 기준' : '35mm 환산'}>
+                <Section title="화각" sub={s.focalFallbackRatio > 0.2 ? '35mm 환산 (일부는 실제 초점거리)' : '35mm 환산'}>
                   <HBarList data={s.focalBins} labelWidth={80} monoLabels />
                 </Section>
                 <Section title="렌즈" sub={`${formatInt(lensKinds)}종`}>
                   <HBarList data={s.lensShares} labelWidth={190} />
                 </Section>
-                <Section title="조리개" sub="가까운 스톱">
+                <Section title="조리개" sub="가까운 스톱으로 묶음">
                   <StopColumns data={s.apertureStops} />
                 </Section>
-                <Section title="셔터스피드" sub="가까운 스톱">
+                <Section title="셔터스피드" sub="가까운 스톱으로 묶음">
                   <StopColumns data={s.shutterStops} />
                 </Section>
               </div>
@@ -178,7 +178,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
                     )
                   }
                 >
-                  {s.peakHour === null ? <div className="text-sm text-ink2">촬영 시각 정보가 없습니다</div> : <HourHeatmap heat={s.heat} hours={s.hours} />}
+                  {s.peakHour === null ? <div className="text-sm text-ink2">촬영 시각이 기록된 사진이 없어요</div> : <HourHeatmap heat={s.heat} hours={s.hours} />}
                 </Section>
               </div>
             </>
@@ -194,7 +194,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
 
       {toast && (
         <div role="status" className="anim-rise fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-md bg-sel px-4 py-3 text-sm text-onsel shadow-lg">
-          {toast} 폴더를 뺐습니다
+          {toast} 폴더를 결과에서 뺐어요
           <button
             type="button"
             className="font-semibold underline underline-offset-3"

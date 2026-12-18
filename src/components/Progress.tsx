@@ -11,7 +11,7 @@ export function Progress({ p }: { p: ExifParser }) {
       <main className="mx-auto max-w-[560px] px-6 pt-28">
         <Card className="p-6">
         <div className="flex items-baseline justify-between">
-          <div className="text-base font-semibold">EXIF 읽는 중</div>
+          <div className="text-base font-semibold">사진 정보를 읽고 있어요</div>
           <div className="num text-sm text-ink2">
             {formatInt(done)} / {formatInt(total)}
           </div>
@@ -20,7 +20,7 @@ export function Progress({ p }: { p: ExifParser }) {
           <div className="h-full bg-ink transition-[width] duration-300 ease-out" style={{ width: `${pct}%` }} />
         </div>
         <div className="mt-6 flex items-center justify-between">
-          <span className="text-sm text-ink2">{done === 0 ? '파일을 여는 중…' : `${pct}% · 브라우저 안에서만 처리합니다`}</span>
+          <span className="text-sm text-ink2">{done === 0 ? '파일을 여는 중…' : `${pct}% 완료. 취소하면 여기까지 읽은 결과를 보여 줘요`}</span>
           <Button size="sm" onClick={p.cancel}>
             취소
           </Button>

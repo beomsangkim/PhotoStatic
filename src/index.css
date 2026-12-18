@@ -41,6 +41,9 @@
 
 html, body { background: var(--color-bg); color: var(--color-ink); }
 body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+/* Korean wraps at spaces (word level) instead of between syllables; long tokens still wrap instead of overflowing. */
+html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, h3 { text-wrap: balance; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* Motion: short, ease-out, no bounce. Disabled for reduced-motion users. */

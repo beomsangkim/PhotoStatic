@@ -31,9 +31,10 @@ export function MobileCardView({ data }: { data: CardData | null }) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
         <Logo />
-        <p className="text-base">카드 링크를 읽을 수 없습니다</p>
+        <p className="text-base font-semibold">카드 링크가 올바르지 않아요</p>
+        <p className="text-sm text-ink2">QR을 다시 찍거나 링크를 다시 받아 주세요.</p>
         <a href={home()} className="text-[13px] text-ink2 underline underline-offset-3">
-          내 사진 분석하기 →
+          내 사진 분석하기
         </a>
       </div>
     )
@@ -46,7 +47,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
     try {
       await fn(await renderCardPng(card.current))
     } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') setMsg('이미지를 만들지 못했습니다. 다시 시도해 주세요')
+      if ((e as Error)?.name !== 'AbortError') setMsg('이미지를 만들지 못했어요. 한 번 더 눌러 주세요')
     } finally {
       setBusy(false)
     }
@@ -80,7 +81,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
             disabled={busy}
             onClick={() => make((b) => navigator.share({ files: [new File([b], pngFileName(), { type: 'image/png' })] }))}
           >
-            <Share /> 인스타에 공유
+            <Share /> 공유하기
           </Button>
         )}
         <Button variant={canShare ? 'default' : 'primary'} disabled={busy} onClick={() => make((b) => downloadBlob(b, pngFileName()))}>
@@ -93,7 +94,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
         </p>
       )}
       <a href={home()} className="mt-6 text-center text-sm text-ink2 underline underline-offset-3">
-        내 사진도 분석 →
+        내 사진도 분석하기
       </a>
     </div>
   )

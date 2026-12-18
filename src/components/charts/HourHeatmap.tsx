@@ -56,7 +56,7 @@ export function HourHeatmap({ heat, hours }: { heat: number[][]; hours: number[]
             <g key={a}>
               <path d={`M${x1},${y - 4} V${y} H${x2} V${y - 4}`} fill="none" stroke={c.ink3} />
               <text x={(x1 + x2) / 2} y={y + 16} textAnchor="middle" fontFamily={FONT_SANS} fontSize={12} fill={c.ink2}>
-                골든아워(근사)
+                골든아워(대략)
               </text>
             </g>
           )

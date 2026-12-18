@@ -49,7 +49,7 @@ describe('collectFromEntries', () => {
   })
   it('groups loose dropped files under one root', async () => {
     const files = await collectFromEntries([fileEntry('x.jpg')])
-    expect(files[0]).toMatchObject({ rootFolder: '(파일)', relPath: 'x.jpg' })
+    expect(files[0]).toMatchObject({ rootFolder: '(폴더 밖 파일)', relPath: 'x.jpg' })
   })
 })
 

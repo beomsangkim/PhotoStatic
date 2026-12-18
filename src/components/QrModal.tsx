@@ -32,8 +32,8 @@ export function QrModal({ url, onClose }: { url: string; onClose: () => void }) 
         <div className="mt-4 flex justify-center rounded-md border border-line bg-white p-3">
           {img ? <img src={img} alt="카드 링크 QR 코드" width={240} height={240} /> : <div className="size-[240px]" />}
         </div>
-        <p className="mt-3 text-sm text-ink">휴대폰 카메라로 스캔하세요</p>
-        <p className="mt-1 text-[13px] text-ink2">링크에는 카드에 보이는 내용(집계 숫자, 기종·렌즈·필터 이름)만 담깁니다. 사진은 포함되지 않습니다.</p>
+        <p className="mt-3 text-sm text-ink">휴대폰 카메라로 QR을 찍으면 카드가 열려요</p>
+        <p className="mt-1 text-[13px] text-ink2">링크에는 카드에 보이는 내용만 담겨요. 사진은 들어가지 않아요.</p>
         <Button
           className="mt-4 w-full"
           onClick={() =>
@@ -43,7 +43,7 @@ export function QrModal({ url, onClose }: { url: string; onClose: () => void }) 
             )
           }
         >
-          {copied ? '복사했습니다' : '링크 복사'}
+          {copied ? '복사했어요' : '링크 복사'}
         </Button>
       </div>
     </div>

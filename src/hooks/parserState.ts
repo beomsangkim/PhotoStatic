@@ -62,7 +62,7 @@ export function parserReducer(s: ParserState, a: ParserAction): ParserState {
     case 'finished':
       return { ...s, status: settled(s), inFlight: [] }
     case 'failed':
-      return { ...s, status: settled(s), pending: s.inFlight, inFlight: [], error: '분석 도구를 불러오지 못했습니다. 페이지를 새로고침하거나 다시 시도해 주세요' }
+      return { ...s, status: settled(s), pending: s.inFlight, inFlight: [], error: '분석 도구를 불러오지 못했어요. 페이지를 새로고침한 뒤 다시 시도해 주세요' }
     case 'removeFolder': {
       const next = {
         ...s,

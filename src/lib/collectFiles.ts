@@ -1,7 +1,7 @@
 import type { InputFile } from '../types/exif'
 
 export const SUPPORTED_EXT = new Set(['jpg', 'jpeg', 'heic', 'heif', 'tif', 'tiff', 'nef', 'arw', 'cr2', 'cr3', 'raf', 'dng'])
-export const LOOSE_ROOT = '(파일)'
+export const LOOSE_ROOT = '(폴더 밖 파일)'
 
 export function isSupported(name: string): boolean {
   const dot = name.lastIndexOf('.')
