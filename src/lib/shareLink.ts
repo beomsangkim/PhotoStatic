@@ -15,24 +15,25 @@ export function encodeCard(c: CardData): string {
   return toBase64Url(new TextEncoder().encode(JSON.stringify(c)))
 }
 
-const strOrNull = (v: unknown) => v === null || typeof v === 'string'
-const numOrNull = (v: unknown) => v === null || typeof v === 'number'
+const MAX_STR = 120
+const strOrNull = (v: unknown) => v === null || (typeof v === 'string' && v.length <= MAX_STR)
+const intIn = (v: unknown, lo: number, hi: number) => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi
 
 function isCard(v: unknown): v is CardData {
   if (!v || typeof v !== 'object') return false
   const c = v as Record<string, unknown>
   return (
     c.v === 1 &&
-    typeof c.shots === 'number' &&
+    intIn(c.shots, 0, 1e9) &&
     strOrNull(c.period) &&
     strOrNull(c.camera) &&
     strOrNull(c.lens) &&
     strOrNull(c.filterLabel) &&
-    numOrNull(c.peakHour) &&
+    (c.peakHour === null || intIn(c.peakHour, 0, 23)) &&
     (c.theme === 'dark' || c.theme === 'light') &&
     Array.isArray(c.focalTop) &&
     c.focalTop.length <= 3 &&
-    c.focalTop.every((f) => f && typeof f.label === 'string' && typeof f.pct === 'number')
+    c.focalTop.every((f) => f && typeof f.label === 'string' && f.label.length <= 20 && intIn(f.pct, 0, 100))
   )
 }
 

@@ -44,3 +44,13 @@ describe('readExif', () => {
     expect(await readExif(new File([new Uint8Array(200).fill(7)], 'x.cr3'), 'cr3')).toBe('unsupported')
   })
 })
+
+describe('sanitizeRaw', () => {
+  it('drops zero/non-finite numbers and mistyped values from parser output', async () => {
+    const { sanitizeRaw } = await import('./readExif')
+    expect(sanitizeRaw({ make: 3 as unknown as string, model: ' Canon EOS R6 ', focal: 0, fNumber: 0, iso: NaN, lensModel: 5 as unknown as string, exposureTime: 0.004 })).toEqual({
+      model: 'Canon EOS R6',
+      exposureTime: 0.004,
+    })
+  })
+})

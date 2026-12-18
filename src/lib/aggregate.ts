@@ -117,12 +117,17 @@ export function computeStats(shots: Shot[]): Stats {
   }
   const argmax = (a: number[]) => (a.some((v) => v > 0) ? a.indexOf(Math.max(...a)) : null)
 
-  const yms = shots.filter((s) => s.year !== null && s.month !== null).map((s) => s.year! * 100 + s.month!)
-  const period = yms.length
-    ? {
-        start: formatYm(Math.floor(Math.min(...yms) / 100), Math.min(...yms) % 100),
-        end: formatYm(Math.floor(Math.max(...yms) / 100), Math.max(...yms) % 100),
-      }
+  // Loop instead of Math.min(...arr): spreading 65k+ arguments throws in some engines.
+  let lo = Infinity
+  let hi = -Infinity
+  for (const s of shots) {
+    if (s.year === null || s.month === null) continue
+    const ym = s.year * 100 + s.month
+    if (ym < lo) lo = ym
+    if (ym > hi) hi = ym
+  }
+  const period = Number.isFinite(lo)
+    ? { start: formatYm(Math.floor(lo / 100), lo % 100), end: formatYm(Math.floor(hi / 100), hi % 100) }
     : null
 
   return {
@@ -170,4 +175,12 @@ export function toCardData(stats: Stats, label: string | null, theme: CardTheme)
 export function filterLabel(f: Filters): string | null {
   const parts = [f.folder?.toUpperCase(), f.camera, f.year === 'none' ? 'NO DATE' : f.year?.toString()].filter(Boolean)
   return parts.length ? parts.join(' · ') : null
+}
+
+/** Clears filter values that the current options no longer offer (e.g. after removing a folder). */
+export function pruneFilters(f: Filters, opts: { folders: OptionItem[]; cameras: OptionItem[]; years: OptionItem<number | 'none'>[] }): Filters {
+  const folder = f.folder !== null && !opts.folders.some((o) => o.value === f.folder) ? null : f.folder
+  const camera = f.camera !== null && !opts.cameras.some((o) => o.value === f.camera) ? null : f.camera
+  const year = f.year !== null && !opts.years.some((o) => o.value === f.year) ? null : f.year
+  return folder === f.folder && camera === f.camera && year === f.year ? f : { folder, camera, year }
 }

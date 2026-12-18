@@ -3,7 +3,7 @@ import { ChevronDown, Plus, RotateCcw, X } from 'lucide-react'
 import type { CardTheme, Filters, YearFilter } from '../types/exif'
 import type { ExifParser } from '../hooks/useExifParser'
 import { mergeShots } from '../lib/merge'
-import { applyFilters, computeStats, filterLabel, filterOptions, toCardData } from '../lib/aggregate'
+import { applyFilters, computeStats, filterLabel, filterOptions, pruneFilters, toCardData } from '../lib/aggregate'
 import { formatHourRange, formatInt, formatPeriod } from '../lib/format'
 import { WEEKDAYS_KO } from '../lib/theme'
 import { delay } from '../lib/motion'
@@ -33,10 +33,11 @@ export function Dashboard({ p }: { p: ExifParser }) {
   const skipped = f.folder === null ? p.skipped : p.skipped.filter((x) => x.rootFolder === f.folder)
   const lensKinds = useMemo(() => new Set(view.map((x) => x.lens)).size, [view])
 
-  // Drop a folder filter that no longer exists (e.g. after removing that folder).
+  // Drop filter values that no longer exist (e.g. after removing a folder).
   useEffect(() => {
-    if (f.folder !== null && !opts.folders.some((o) => o.value === f.folder)) setF((x) => ({ ...x, folder: null }))
-  }, [opts.folders, f.folder])
+    const next = pruneFilters(f, opts)
+    if (next !== f) setF(next)
+  }, [f, opts])
 
   // Undo toast for the last removed folder, visible ~6s.
   useEffect(() => {

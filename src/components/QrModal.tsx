@@ -33,7 +33,7 @@ export function QrModal({ url, onClose }: { url: string; onClose: () => void }) 
           {img ? <img src={img} alt="카드 링크 QR 코드" width={240} height={240} /> : <div className="size-[240px]" />}
         </div>
         <p className="mt-3 text-[13px] text-ink2">휴대폰 카메라로 스캔하세요</p>
-        <p className="mt-1 text-xs text-ink3">링크에는 집계 숫자만 담깁니다. 사진은 포함되지 않습니다.</p>
+        <p className="mt-1 text-xs text-ink3">링크에는 카드에 보이는 내용(집계 숫자, 기종·렌즈·필터 이름)만 담깁니다. 사진은 포함되지 않습니다.</p>
         <Button
           className="mt-4 w-full"
           onClick={() =>

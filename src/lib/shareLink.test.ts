@@ -44,3 +44,16 @@ describe('shareLink', () => {
     expect(buildShareUrl(card, 'https://x.app/')).toBe('https://x.app/#c=' + encodeCard(card))
   })
 })
+
+describe('decodeCard bounds', () => {
+  const base = { v: 1, period: null, shots: 10, camera: null, lens: null, focalTop: [], peakHour: 3, filterLabel: null, theme: 'dark' }
+  const enc = (o: object) => encodeCard(o as never)
+  it('rejects absurd numbers and oversized strings', () => {
+    expect(decodeCard(enc({ ...base, shots: 1e300 }))).toBeNull()
+    expect(decodeCard(enc({ ...base, shots: -1 }))).toBeNull()
+    expect(decodeCard(enc({ ...base, peakHour: 24 }))).toBeNull()
+    expect(decodeCard(enc({ ...base, focalTop: [{ label: '50mm', pct: 101 }] }))).toBeNull()
+    expect(decodeCard(enc({ ...base, camera: 'x'.repeat(121) }))).toBeNull()
+    expect(decodeCard(enc(base))).not.toBeNull()
+  })
+})

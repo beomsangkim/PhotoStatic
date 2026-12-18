@@ -32,6 +32,25 @@ export function mapExifr(o: Record<string, unknown>): RawExif {
   return out
 }
 
+/** Same type rules as mapExifr, for parsers that return RawExif-shaped values (CR3). */
+export function sanitizeRaw(e: RawExif): RawExif {
+  const o = e as Record<keyof RawExif, unknown>
+  const out: RawExif = {
+    make: str(o.make),
+    model: str(o.model),
+    lensModel: str(o.lensModel),
+    focal35: num(o.focal35),
+    focal: num(o.focal),
+    fNumber: num(o.fNumber),
+    exposureTime: num(o.exposureTime),
+    iso: num(o.iso),
+    dateTimeOriginal: str(o.dateTimeOriginal),
+    subSec: str(o.subSec),
+  }
+  for (const k of Object.keys(out) as (keyof RawExif)[]) if (out[k] === undefined) delete out[k]
+  return out
+}
+
 const MEANINGFUL: (keyof RawExif)[] = ['make', 'model', 'fNumber', 'exposureTime', 'iso', 'focal', 'focal35', 'dateTimeOriginal']
 const hasData = (e: RawExif) => MEANINGFUL.some((k) => e[k] !== undefined)
 
@@ -59,7 +78,8 @@ export async function readExif(file: File, ext: string): Promise<RawExif | SkipR
       const head = await file.slice(0, CR3_HEAD_BYTES).arrayBuffer()
       const ftyp = new TextDecoder('ascii').decode(new Uint8Array(head, 4, Math.min(4, Math.max(0, head.byteLength - 4))))
       if (ftyp !== 'ftyp') return 'unsupported'
-      result = extractCr3(head) ?? 'no-exif'
+      const raw = extractCr3(head)
+      result = raw ? sanitizeRaw(raw) : 'no-exif'
     } else {
       result = await parseWithExifr(file)
     }

@@ -85,7 +85,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
           </div>
           <div className="flex gap-2">
             <Button onClick={() => p.loadSample(generateSample())}>샘플 데이터로 미리보기</Button>
-            <Button variant="primary" disabled={!groups.length} onClick={p.start}>
+            <Button variant="primary" disabled={!groups.length || reading} onClick={p.start}>
               분석 시작
             </Button>
           </div>

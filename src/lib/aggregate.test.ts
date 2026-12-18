@@ -121,3 +121,13 @@ describe('filterLabel', () => {
     expect(filterLabel({ folder: null, camera: null, year: null })).toBeNull()
   })
 })
+
+describe('pruneFilters', () => {
+  it('clears filter values that are no longer offered', async () => {
+    const { pruneFilters } = await import('./aggregate')
+    const opts = { folders: [{ value: 'A', count: 1 }], cameras: [{ value: 'NIKON Z 6_2', count: 1 }], years: [{ value: 2025 as number | 'none', count: 1 }] }
+    expect(pruneFilters({ folder: 'B', camera: 'FUJIFILM X100V', year: 2024 }, opts)).toEqual({ folder: null, camera: null, year: null })
+    const keep = { folder: 'A', camera: 'NIKON Z 6_2', year: 2025 }
+    expect(pruneFilters(keep, opts)).toBe(keep)
+  })
+})
