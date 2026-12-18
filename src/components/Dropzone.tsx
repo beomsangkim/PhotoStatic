@@ -7,7 +7,7 @@ import { generateSample } from '../lib/sample'
 import { Button, Card, Header } from './ui'
 import { FolderInput } from './FolderInput'
 
-const NO_PHOTOS = '사진 파일을 찾지 못했어요. JPG, HEIC, RAW 파일이 든 폴더인지 확인해 주세요'
+const NO_PHOTOS = '사진 파일을 찾지 못했습니다. JPG, HEIC, RAW 파일이 든 폴더인지 확인해 주십시오'
 const FORMATS = 'JPG · HEIC · TIFF · NEF · ARW · CR2 · CR3 · RAF · DNG'
 
 export function Dropzone({ p }: { p: ExifParser }) {
@@ -34,7 +34,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
       setNote(files.length ? null : NO_PHOTOS)
       if (files.length) p.queue(files)
     } catch {
-      setNote('폴더를 읽지 못했어요. [폴더 선택] 버튼으로 다시 넣어 주세요')
+      setNote('폴더를 읽지 못했습니다. [폴더 선택] 버튼으로 다시 넣어 주십시오')
     } finally {
       setReading(false)
     }
@@ -44,8 +44,8 @@ export function Dropzone({ p }: { p: ExifParser }) {
     <div className="min-h-dvh">
       <Header />
       <main className="mx-auto max-w-[760px] px-4 pt-14 pb-20 sm:px-6">
-        <h1 className="text-[28px] font-semibold tracking-tight">사진 폴더를 넣으면 촬영 습관을 정리해 드려요</h1>
-        <p className="mt-2 text-base text-ink2">카메라, 렌즈, 화각, 조리개, 셔터, ISO, 촬영 시간대를 사진 정보(EXIF)에서 읽어 집계해요.</p>
+        <h1 className="text-[28px] font-semibold tracking-tight">사진 폴더의 EXIF로 촬영 습관을 정리합니다</h1>
+        <p className="mt-2 text-base text-ink2">카메라, 렌즈, 화각, 조리개, 셔터, ISO, 촬영 시간대를 사진 정보(EXIF)에서 읽어 집계합니다.</p>
 
         <div
           onDragOver={(e) => {
@@ -57,8 +57,8 @@ export function Dropzone({ p }: { p: ExifParser }) {
           className={`mt-8 flex flex-col items-center gap-2 rounded-[10px] border-2 border-dashed px-6 py-12 text-center transition-colors ${over ? 'border-ink bg-sunken' : 'border-control bg-panel'}`}
         >
           <FolderOpen className="size-8 text-ink2" strokeWidth={1.5} aria-hidden />
-          <div className="mt-1 text-base font-semibold">{reading ? '폴더를 읽고 있어요…' : '폴더를 여기에 끌어다 놓으세요'}</div>
-          <div className="text-sm text-ink2">여러 폴더를 한 번에 넣을 수 있고, 하위 폴더까지 읽어요</div>
+          <div className="mt-1 text-base font-semibold">{reading ? '폴더를 읽는 중입니다…' : '폴더를 여기에 끌어다 놓으십시오'}</div>
+          <div className="text-sm text-ink2">여러 폴더를 한 번에 넣을 수 있으며, 하위 폴더까지 읽습니다</div>
           <Button className="mt-3" onClick={() => input.current?.click()}>
             <Plus /> 폴더 선택
           </Button>
@@ -76,7 +76,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
         <Card className="mt-4 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 text-[13px] text-ink3">분석할 폴더</span>
-            {groups.length === 0 && <span className="text-sm text-ink2">아직 넣은 폴더가 없어요</span>}
+            {groups.length === 0 && <span className="text-sm text-ink2">아직 넣은 폴더가 없습니다</span>}
             {groups.map(([root, n]) => (
               <span key={root} className="inline-flex h-9 items-center gap-2 rounded-md border border-control bg-sunken pr-1 pl-3 text-sm">
                 <b className="font-medium">{root}</b>
@@ -97,9 +97,9 @@ export function Dropzone({ p }: { p: ExifParser }) {
 
         <ol className="mt-10 grid gap-6 sm:grid-cols-3">
           {[
-            ['01', '폴더 넣기', '끌어다 놓거나 [폴더 선택]을 눌러요'],
-            ['02', '결과 보기', '폴더, 카메라, 연도별로 나눠 볼 수 있어요'],
-            ['03', '카드 저장', 'PNG로 저장하거나 QR로 휴대폰에 보내요'],
+            ['01', '폴더 넣기', '끌어다 놓거나 [폴더 선택]을 누릅니다'],
+            ['02', '결과 보기', '폴더, 카메라, 연도별로 나눠 봅니다'],
+            ['03', '카드 저장', 'PNG로 저장하거나 QR로 휴대폰에 보냅니다'],
           ].map(([n, t, d]) => (
             <li key={n} className="border-t-2 border-control pt-3">
               <div className="num text-[13px] text-ink3">{n}</div>
@@ -111,9 +111,9 @@ export function Dropzone({ p }: { p: ExifParser }) {
 
         <p className="mt-10 flex items-center gap-2 text-sm text-ink2">
           <Lock className="size-4 shrink-0 text-ink2" aria-hidden />
-          사진은 서버로 보내지 않아요. 이 브라우저 안에서만 분석해요
+          사진은 서버로 전송되지 않으며 브라우저 안에서만 안전하게 분석됩니다
         </p>
-        <p className="mt-3 text-sm text-ink2 sm:hidden">휴대폰에서는 폴더를 고르기 어려울 수 있어요. PC에서 분석하고 QR로 카드를 받아 보세요.</p>
+        <p className="mt-3 text-sm text-ink2 sm:hidden">휴대폰에서는 폴더 선택이 제한될 수 있습니다. PC에서 분석한 뒤 QR로 카드를 받아 보십시오.</p>
       </main>
     </div>
   )

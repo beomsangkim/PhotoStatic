@@ -142,9 +142,9 @@ export function Dashboard({ p }: { p: ExifParser }) {
 
           {s.shots === 0 ? (
             <Card className="px-6 py-12 text-center">
-              <div className="text-base font-medium">이 조건에 맞는 사진이 없어요</div>
+              <div className="text-base font-medium">이 조건에 맞는 사진이 없습니다</div>
               <Button className="mt-4" size="sm" onClick={() => setF(ALL)}>
-                필터 모두 해제
+                필터 초기화
               </Button>
             </Card>
           ) : (
@@ -178,7 +178,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
                     )
                   }
                 >
-                  {s.peakHour === null ? <div className="text-sm text-ink2">촬영 시각이 기록된 사진이 없어요</div> : <HourHeatmap heat={s.heat} hours={s.hours} />}
+                  {s.peakHour === null ? <div className="text-sm text-ink2">촬영 시각이 기록된 사진이 없습니다</div> : <HourHeatmap heat={s.heat} hours={s.hours} />}
                 </Section>
               </div>
             </>
@@ -194,7 +194,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
 
       {toast && (
         <div role="status" className="anim-rise fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-md bg-sel px-4 py-3 text-sm text-onsel shadow-lg">
-          {toast} 폴더를 결과에서 뺐어요
+          {toast} 폴더를 결과에서 뺐습니다
           <button
             type="button"
             className="font-semibold underline underline-offset-3"

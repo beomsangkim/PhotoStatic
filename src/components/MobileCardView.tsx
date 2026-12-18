@@ -31,8 +31,8 @@ export function MobileCardView({ data }: { data: CardData | null }) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
         <Logo />
-        <p className="text-base font-semibold">카드 링크가 올바르지 않아요</p>
-        <p className="text-sm text-ink2">QR을 다시 찍거나 링크를 다시 받아 주세요.</p>
+        <p className="text-base font-semibold">카드 링크를 읽을 수 없습니다</p>
+        <p className="text-sm text-ink2">QR을 다시 스캔하거나 링크를 다시 받아 주십시오.</p>
         <a href={home()} className="text-[13px] text-ink2 underline underline-offset-3">
           내 사진 분석하기
         </a>
@@ -47,7 +47,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
     try {
       await fn(await renderCardPng(card.current))
     } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') setMsg('이미지를 만들지 못했어요. 한 번 더 눌러 주세요')
+      if ((e as Error)?.name !== 'AbortError') setMsg('이미지를 만들지 못했습니다. 다시 시도해 주십시오')
     } finally {
       setBusy(false)
     }
