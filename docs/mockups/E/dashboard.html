@@ -1,0 +1,149 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Pretendard;src:url(PretendardVariable.woff2) format("woff2");font-weight:45 920}
+@font-face{font-family:Plex;src:url(ibm-plex-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+:root,[data-theme=light]{--bg:#EEF0F2;--surface:#FFFFFF;--sunken:#F5F6F8;--border:#D6DADF;--control:#8A919C;--text:#16181B;--text2:#4A515C;--label:#5E6570;--bar:#848B95;--track:#ECEEF1;--accent:#18803F;--accent-soft:#E3F2E8;--sel:#16181B;--on-sel:#FFFFFF;
+ --heat:#F1F3F5,#D3ECDB,#9FD5B0,#5FB57E,#2C8F51,#146B34;}
+[data-theme=dark]{--bg:#1B1C1E;--surface:#242629;--sunken:#1F2123;--border:#3A3D42;--control:#6E747D;--text:#E6E8EB;--text2:#B2B8C0;--label:#9AA0A8;--bar:#7C838C;--track:#2E3135;--accent:#3DB866;--accent-soft:#25382C;--sel:#E6E8EB;--on-sel:#1B1C1E}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 Pretendard,sans-serif;-webkit-font-smoothing:antialiased;width:1440px}
+.mono{font-family:Plex,monospace}
+.num{font-family:Plex,monospace;font-variant-numeric:tabular-nums}
+header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+.logo{font-weight:700;font-size:16px;letter-spacing:-.01em}
+.btn{height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--control);background:var(--surface);color:var(--text);font:500 14px Pretendard;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--sel);color:var(--on-sel);border-color:var(--sel)}
+.icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:24px 28px 40px;max-width:1440px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.stats{display:flex;gap:28px;margin-top:10px}
+.stat .k{font-size:13px;color:var(--label)} .stat .v{font-size:17px;font-weight:600}
+.stat a{color:var(--text);text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:500}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.tlabel{font-size:13px;color:var(--label);margin-right:2px}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:6px;overflow:hidden}
+.seg span{height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:14px;border-left:1px solid var(--control);color:var(--text2)}
+.seg span:first-child{border-left:0}
+.seg span.on{background:var(--sel);color:var(--on-sel);font-weight:600}
+.seg .x{opacity:.7;font-size:13px}
+.sel{height:36px;border:1px solid var(--control);border-radius:6px;padding:0 12px;display:inline-flex;align-items:center;gap:10px;font-size:14px;background:var(--surface)}
+.sel .k{color:var(--label)}
+.readout{display:grid;grid-template-columns:repeat(6,1fr);padding:0}
+.readout>div{padding:16px 18px;border-left:1px solid var(--border)} .readout>div:first-child{border-left:0}
+.readout .k{font-size:13px;color:var(--label)} .readout .v{font-size:19px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readout .s{font-size:13px;color:var(--text2);margin-top:2px}
+.cap{font-size:13px;color:var(--label);margin:8px 2px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+h3{font-size:16px;font-weight:650;display:flex;align-items:baseline;gap:8px;margin-bottom:16px} h3 span{font-size:13px;font-weight:400;color:var(--label)}
+.hrow{display:grid;grid-template-columns:var(--lw) minmax(0,1fr) 44px;gap:12px;align-items:center;height:32px;font-size:14px}
+.hrow .n{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .t{height:14px;background:var(--track);border-radius:3px} .hrow .f{height:100%;background:var(--bar);border-radius:3px}
+.hrow .p{text-align:right;font-size:13px;color:var(--text2)}
+.hrow.max .n{color:var(--text);font-weight:600} .hrow.max .f{background:var(--accent)} .hrow.max .p{color:var(--text);font-weight:600}
+.rail .card{position:sticky;top:24px}
+.preview{border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.themeTog{display:inline-flex;border:1px solid var(--control);border-radius:6px;overflow:hidden;font-size:13px}
+.themeTog span{padding:6px 10px;color:var(--text2);display:inline-flex;gap:6px;align-items:center} .themeTog span.on{background:var(--sel);color:var(--on-sel)}
+</style><script>window.PAL={bg:"#0A0B0A",text:"#F2F5F2",text2:"#A3A9A3",text3:"#7F817F",line:"#262926",dtrack:"#1E201E",accent:"#3DC963",lbg:"#F3F5F3",ltext:"#0A0B0A",ltext3:"#6D6E6D",ltrack:"#DDDFDD",laccent:"#166534"}</script><script src="../mock2/card.js"></script></head>
+<body>
+<header>
+  <div class="logo">EXIF LOG</div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <div class="themeTog" aria-label="화면 테마"><span id="tl"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>라이트</span><span id="td"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>다크</span></div>
+    <button class="btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>폴더 추가</button>
+    <button class="btn"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>새로 분석</button>
+  </div>
+</header>
+<div class="wrap">
+<main>
+  <div class="card">
+    <h1 class="num" style="font-family:Plex;font-weight:500">2025.01 — 2026.12</h1>
+    <div class="stats">
+      <div class="stat"><div class="k">사진</div><div class="v"><span class="num">1,480</span>컷</div></div>
+      <div class="stat"><div class="k">파일</div><div class="v num">1,688</div></div>
+      <div class="stat"><div class="k">건너뛴 파일</div><div class="v"><span class="num">12</span> <a>목록 보기</a></div></div>
+    </div>
+    <div class="toolbar" style="border-top:1px solid var(--border);padding-top:16px;margin-top:18px">
+      <span class="tlabel">폴더</span>
+      <div class="seg"><span class="on">전체</span><span>2025_Japan <b class="num" style="font-weight:400">500</b><span class="x" style="padding:0;border:0">✕</span></span><span>2025_Seoul <b class="num" style="font-weight:400">600</b><span class="x" style="padding:0;border:0">✕</span></span><span>2026_Lisbon <b class="num" style="font-weight:400">380</b><span class="x" style="padding:0;border:0">✕</span></span></div>
+      <span style="width:12px"></span>
+      <div class="sel"><span class="k">카메라</span>전체 <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="sel"><span class="k">연도</span>전체 <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+    </div>
+  </div>
+
+  <div class="card readout" style="margin-top:16px">
+    <div><div class="k">카메라</div><div class="v">NIKON Z 6_2</div><div class="s num">65%</div></div>
+    <div><div class="k">렌즈</div><div class="v">FUJINON 23mm F2</div><div class="s num">35%</div></div>
+    <div><div class="k">화각</div><div class="v num">35mm</div><div class="s num">67%</div></div>
+    <div><div class="k">조리개</div><div class="v num">f/2</div><div class="s num">42%</div></div>
+    <div><div class="k">셔터</div><div class="v num">1/250</div><div class="s num">26%</div></div>
+    <div><div class="k">ISO 중앙값</div><div class="v num">400</div><div class="s">평균 <span class="num">823</span></div></div>
+  </div>
+  <div class="cap">각 항목에서 가장 많이 쓴 값과 그 비율</div>
+
+  <div class="grid2">
+    <div class="card"><h3>화각 <span>35mm 환산</span></h3><div id="focal"></div></div>
+    <div class="card"><h3>렌즈 <span>5종</span></h3><div id="lens"></div></div>
+    <div class="card"><h3>조리개 <span>가까운 스톱</span></h3><div id="ap"></div></div>
+    <div class="card"><h3>셔터스피드 <span>가까운 스톱</span></h3><div id="sh"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>촬영 시간대와 요일 <span>가장 많이 찍은 시간 <b class="num" style="color:var(--text);font-weight:500">18:00–19:00</b>, 일요일</span></h3><div id="hour"></div></div>
+</main>
+<aside class="rail"><div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div style="font-size:16px;font-weight:650">스토리 카드</div>
+    <div class="themeTog"><span class="on">Dark</span><span>Light</span></div>
+  </div>
+  <div class="preview"><div id="cardwrap" style="width:314px;height:558px;overflow:hidden"><div id="card" style="transform:scale(.2907);transform-origin:top left"></div></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+    <button class="btn primary" style="justify-content:center"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PNG 저장</button>
+    <button class="btn" style="justify-content:center"><svg class="icon" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>휴대폰으로</button>
+  </div>
+  <div style="margin-top:10px;font-size:13px;color:var(--label)">1080 × 1920 PNG. 지금 고른 필터가 반영됩니다.</div>
+</div></aside>
+</div>
+<script>
+const theme = new URLSearchParams(location.search).get('t') || 'light';
+document.documentElement.dataset.theme = theme;
+document.getElementById(theme === 'dark' ? 'td' : 'tl').classList.add('on');
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+renderCard(document.getElementById('card'), 'dark', { ...CARD, shots: '1,480', lens: 'FUJINON 23mm F2 (X100V)', focal: [['28–35mm', 70], ['50mm', 16], ['70–85mm', 9]] });
+const hbars = (id, rows, lw, mono) => { const max = Math.max(...rows.map(r => r[1])); const el = document.getElementById(id); el.style.setProperty('--lw', lw);
+  el.innerHTML = rows.map(([l, p]) => `<div class="hrow ${p === max ? 'max' : ''}"><div class="n ${mono ? 'num' : ''}">${l}</div><div class="t"><div class="f" style="width:${Math.max(1, p / max * 100)}%"></div></div><div class="p num">${p}%</div></div>`).join(''); };
+hbars('focal', [['~24mm',5],['28–35mm',70],['50mm',16],['70–85mm',9],['100mm+',0]], '80px', true);
+hbars('lens', [['FUJINON 23mm F2 (X100V)',35],['NIKKOR Z 35mm f/1.8 S',30],['NIKKOR Z 24-70mm f/4 S',16],['NIKKOR Z 50mm f/1.8 S',14],['NIKKOR Z 85mm f/1.8 S',6]], '190px', false);
+const ACC = css('--accent'), BAR = css('--bar'), LINE = css('--border'), T1 = css('--text'), T2 = css('--text2'), T3 = css('--label'), TRACK = css('--track');
+const cols = (id, rows) => { const W = 440, H = 200, pb = 28, pt = 24, step = W / rows.length, bw = step * .58, max = Math.max(...rows.map(a => a[1]));
+  let s = `<line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="${css('--control')}"/>`;
+  rows.forEach(([l, p], i) => { const h = Math.max(2, (H - pb - pt) * p / max), x = i * step + step / 2 - bw / 2, y = H - pb - h, r = Math.min(3, h / 2), c = p === max ? ACC : BAR;
+    s += `<path d="M${x},${H - pb} V${y + r} Q${x},${y} ${x + r},${y} H${x + bw - r} Q${x + bw},${y} ${x + bw},${y + r} V${H - pb} Z" fill="${c}"/>`;
+    s += `<text x="${x + bw / 2}" y="${y - 7}" text-anchor="middle" font-family="Plex" font-size="12" font-weight="${p === max ? 500 : 400}" fill="${p === max ? T1 : T2}">${p}%</text>`;
+    s += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-family="Plex" font-size="12" fill="${T2}">${l}</text>`; });
+  document.getElementById(id).innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}">${s}</svg>`; };
+cols('ap', [['f/1.4',0],['f/2',42],['f/2.8',14],['f/4',20],['f/5.6',12],['f/8',9],['f/11',2],['f/16+',2]]);
+cols('sh', [['1/1000+',6],['1/500',14],['1/250',26],['1/125',17],['1/60',16],['1/30',10],['1/15',6],['1/8−',4]]);
+(function () {
+  const days = ['월','화','수','목','금','토','일']; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 };
+  const grid = days.map((d, di) => Array.from({ length: 24 }, (_, h) => { const we = di >= 5; let v = 0;
+    if (h >= 7 && h <= 22) v += we ? 6 + (h >= 10 && h <= 19 ? 8 : 0) : (h === 12 ? 7 : 2);
+    v += Math.exp(-((h - 18.3) ** 2) / 1.6) * (we ? 22 : 16) + Math.exp(-((h - 6.3) ** 2) / 0.8) * (we ? 9 : 2); return Math.round(v * (0.75 + rnd() * 0.5)); }));
+  const tot = Array.from({ length: 24 }, (_, h) => grid.reduce((a, r) => a + r[h], 0)); const gmax = Math.max(...grid.flat()), tmax = Math.max(...tot), peak = tot.indexOf(tmax);
+  const ramp = theme === 'dark' ? ['#2C3A31','#2F5A3C','#317C48','#35A055','#3DB866'] : ['#D3ECDB','#9FD5B0','#5FB57E','#2C8F51','#146B34'];
+  const empty = theme === 'dark' ? '#1F2123' : '#F3F4F6';
+  const W = 980, lw = 28, cw = (W - lw) / 24, ch = 22, gap = 3, mh = 48, top = mh + 14; let s = '';
+  tot.forEach((v, h) => { const bh = Math.max(1.5, mh * v / tmax); s += `<rect x="${lw + h * cw + gap / 2}" y="${mh - bh}" width="${cw - gap}" height="${bh}" rx="2" fill="${h === peak ? ACC : BAR}"/>`; });
+  grid.forEach((r, di) => { s += `<text x="0" y="${top + di * (ch + gap) + ch - 6}" font-family="Pretendard" font-size="13" fill="${T2}">${days[di]}</text>`;
+    r.forEach((v, h) => { const c = v === 0 ? empty : ramp[Math.min(4, Math.floor(v / gmax * 5))];
+      s += `<rect x="${lw + h * cw + gap / 2}" y="${top + di * (ch + gap)}" width="${cw - gap}" height="${ch}" rx="3" fill="${c}" stroke="${css('--border')}" stroke-width="${v === 0 ? 1 : 0}"/>`; }); });
+  const yb = top + 7 * (ch + gap) + 16;
+  [0,3,6,9,12,15,18,21].forEach(h => s += `<text x="${lw + h * cw + cw / 2}" y="${yb}" text-anchor="middle" font-family="Plex" font-size="12" fill="${T2}">${String(h).padStart(2,'0')}시</text>`);
+  [[5,7],[17,19]].forEach(([a,b])=>{const x1=lw+a*cw+1,x2=lw+(b+1)*cw-1,y=yb+12; s+=`<path d="M${x1},${y-4} V${y} H${x2} V${y-4}" fill="none" stroke="${T3}"/>`;
+    s+=`<text x="${(x1+x2)/2}" y="${y+16}" text-anchor="middle" font-family="Pretendard" font-size="12" fill="${T2}">골든아워(근사)</text>`;});
+  const ly = yb + 50, lx = W - 150; s += `<text x="${lx - 8}" y="${ly}" text-anchor="end" font-family="Pretendard" font-size="12" fill="${T2}">적음</text>`;
+  ramp.forEach((c, i) => s += `<rect x="${lx + i * 22}" y="${ly - 11}" width="20" height="12" rx="2" fill="${c}"/>`); s += `<text x="${lx + 116}" y="${ly}" font-family="Pretendard" font-size="12" fill="${T2}">많음</text>`;
+  document.getElementById('hour').innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${ly + 6}">${s}</svg>`;
+})();
+</script></body></html>
