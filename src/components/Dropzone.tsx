@@ -64,6 +64,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
             <Plus /> 폴더 선택
           </Button>
           <div className="num mt-2 text-xs tracking-wide text-ink3">{FORMATS}</div>
+          {reading && <div className="indeterminate mt-3 h-0.5 w-40 rounded-full bg-line" aria-hidden />}
           {note && <div role="status" className="mt-2 text-[13px] text-ink2">{note}</div>}
         </div>
         <FolderInput ref={input} onFiles={(f) => (f.length ? (setNote(null), p.queue(f)) : setNote('지원하는 사진 파일을 찾지 못했습니다'))} />

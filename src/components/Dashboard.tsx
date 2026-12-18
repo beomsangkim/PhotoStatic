@@ -6,6 +6,7 @@ import { mergeShots } from '../lib/merge'
 import { applyFilters, computeStats, filterLabel, filterOptions, toCardData } from '../lib/aggregate'
 import { formatHourRange, formatInt, formatPeriod } from '../lib/format'
 import { WEEKDAYS_KO } from '../lib/theme'
+import { delay } from '../lib/motion'
 import { Button, Logo, Section } from './ui'
 import { FolderInput } from './FolderInput'
 import { ReadoutStrip } from './Readout'
@@ -74,7 +75,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
 
       <div className="mx-auto grid max-w-[1440px] gap-x-10 px-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <main className="min-w-0 pt-8 pb-16">
-          <div>
+          <div className="anim-rise">
             <div className="num text-[28px] font-medium tracking-tight">{formatPeriod(s.period) ?? '날짜 정보 없음'}</div>
             <div className="mt-1 text-[13px] text-ink2">
               <b className="num font-medium text-ink">{formatInt(s.shots)}</b>컷 · 파일 <span className="num">{formatInt(s.files)}</span> · 스킵{' '}
@@ -91,7 +92,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
             {showSkips && skipped.length > 0 && <SkipList items={skipped} />}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div className="anim-rise mt-6 flex flex-wrap items-center gap-2" style={delay(40)}>
             <Chip on={f.folder === null} onClick={() => setF({ ...f, folder: null })}>
               전체 폴더
             </Chip>
@@ -128,10 +129,10 @@ export function Dashboard({ p }: { p: ExifParser }) {
             </div>
           ) : (
             <>
-              <div className="mt-8">
+              <div className="anim-rise mt-8" style={delay(80)}>
                 <ReadoutStrip s={s} />
               </div>
-              <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
+              <div className="anim-rise mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2" style={delay(140)}>
                 <Section title="화각" sub={s.focalFallbackRatio > 0.2 ? '35mm 환산 · 일부 실제 초점거리 기준' : '35mm 환산'}>
                   <HBarList data={s.focalBins} labelWidth={72} monoLabels />
                 </Section>
@@ -145,7 +146,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
                   <StopColumns data={s.shutterStops} />
                 </Section>
               </div>
-              <div className="mt-10">
+              <div className="anim-rise mt-10" style={delay(200)}>
                 <Section
                   title="촬영 시간대 · 요일"
                   sub={
@@ -165,14 +166,14 @@ export function Dashboard({ p }: { p: ExifParser }) {
         </main>
 
         <aside className="pb-16 lg:pt-8">
-          <div className="lg:sticky lg:top-[88px]">
+          <div className="anim-rise lg:sticky lg:top-[88px]" style={delay(120)}>
             <CardRail data={card} theme={theme} onTheme={setTheme} />
           </div>
         </aside>
       </div>
 
       {toast && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded border border-line bg-panel px-4 py-2.5 text-[13px] text-ink2">
+        <div role="status" className="anim-rise fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded border border-line bg-panel px-4 py-2.5 text-[13px] text-ink2">
           {toast} 폴더를 뺐습니다
           <button
             type="button"

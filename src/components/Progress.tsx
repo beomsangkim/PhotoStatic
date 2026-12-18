@@ -17,11 +17,11 @@ export function Progress({ p }: { p: ExifParser }) {
             {formatInt(done)} / {formatInt(total)}
           </div>
         </div>
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
-          <div className="h-full bg-ink" style={{ width: `${pct}%` }} />
+        <div className={`mt-3 h-1 overflow-hidden rounded-full bg-line ${done === 0 ? 'indeterminate' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+          <div className="h-full bg-ink transition-[width] duration-300 ease-out" style={{ width: `${pct}%` }} />
         </div>
         <div className="mt-6 flex items-center justify-between">
-          <span className="text-[13px] text-ink3">브라우저 안에서만 처리합니다</span>
+          <span className="text-[13px] text-ink3">{done === 0 ? '파일을 여는 중…' : `${pct}% · 브라우저 안에서만 처리합니다`}</span>
           <Button size="sm" onClick={p.cancel}>
             취소
           </Button>

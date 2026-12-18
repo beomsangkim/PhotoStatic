@@ -2,6 +2,7 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis } f
 import type { Share } from '../../types/exif'
 import { C, FONT_MONO } from '../../lib/theme'
 import { ChartTooltip } from './ChartTooltip'
+import { reducedMotion } from '../../lib/motion'
 
 /** Columns in natural stop order; the most used stop is the accent. */
 export function StopColumns({ data }: { data: Share[] }) {
@@ -17,7 +18,7 @@ export function StopColumns({ data }: { data: Share[] }) {
           tick={{ fill: C.ink2, fontSize: 11, fontFamily: FONT_MONO }}
         />
         <Tooltip cursor={{ fill: C.line, opacity: 0.4 }} content={<ChartTooltip />} />
-        <Bar dataKey="count" isAnimationActive={false} radius={[3, 3, 0, 0]} minPointSize={2}>
+        <Bar dataKey="count" isAnimationActive={!reducedMotion()} animationBegin={120} animationDuration={560} animationEasing="ease-out" radius={[3, 3, 0, 0]} minPointSize={2}>
           {data.map((d) => (
             <Cell key={d.label} fill={d.count === max && max > 0 ? C.accent : C.bar} />
           ))}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { C, FONT_MONO, FONT_SANS, WEEKDAYS_KO } from '../../lib/theme'
 import { formatHourRange, formatInt } from '../../lib/format'
+import { delay } from '../../lib/motion'
 
 const mix = (a: string, b: string, t: number) =>
   '#' +
@@ -23,7 +24,7 @@ export function HourHeatmap({ heat, hours }: { heat: number[][]; hours: number[]
       <svg viewBox={`0 0 ${W} ${ly + 6}`} width="100%" role="img" aria-label="요일별 시간대 촬영 분포">
         {hours.map((v, h) => {
           const bh = Math.max(1.5, (mh * v) / tmax)
-          return <rect key={h} x={lw + h * cw + gap / 2} y={mh - bh} width={cw - gap} height={bh} rx={1.5} fill={h === peak ? C.accent : C.bar} />
+          return <rect key={h} x={lw + h * cw + gap / 2} y={mh - bh} width={cw - gap} height={bh} rx={1.5} fill={h === peak ? C.accent : C.bar} className="anim-grow-y" style={delay(120 + h * 22)} />
         })}
         {heat.map((row, d) => (
           <g key={d}>
@@ -38,6 +39,8 @@ export function HourHeatmap({ heat, hours }: { heat: number[][]; hours: number[]
                 width={cw - gap}
                 height={ch}
                 rx={2}
+                className="anim-fade"
+                style={delay(200 + h * 22 + d * 8)}
                 fill={v === 0 ? C.bg : RAMP[Math.min(4, Math.floor((v / gmax) * 5))]}
                 stroke={hover?.d === d && hover.h === h ? C.ink : v === 0 ? C.line : 'none'}
                 strokeWidth={1}
