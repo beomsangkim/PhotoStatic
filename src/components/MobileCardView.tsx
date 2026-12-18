@@ -69,7 +69,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
       <div className="mt-4 flex justify-center">
         <ScaledCard ref={card} data={d} width={width} />
       </div>
-      <div className="mt-4 grid gap-2">
+      <div className="sticky bottom-0 -mx-4 mt-4 grid gap-2 border-t border-line bg-bg px-4 pt-3 pb-4">
         {canShare && (
           <Button
             variant="primary"
