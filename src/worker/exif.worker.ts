@@ -1,15 +1,12 @@
 /// <reference lib="webworker" />
 import type { FileRecord, InputFile, SkippedFile, WorkerIn, WorkerOut } from '../types/exif'
+import { fileKeyOf } from '../lib/fileKey'
 import { readExif } from './readExif'
 
 const CHUNK = 50
 let cancelled = false
 
 const post = (m: WorkerOut) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m)
-
-export function fileKeyOf(f: InputFile): string {
-  return `${f.rootFolder}/${f.relPath}|${f.file.size}|${f.file.lastModified}`
-}
 
 async function run(files: InputFile[]) {
   cancelled = false
