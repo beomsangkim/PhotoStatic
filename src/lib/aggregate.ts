@@ -11,7 +11,7 @@ export interface OptionItem<T = string> {
 export function applyFilters(shots: Shot[], f: Filters): Shot[] {
   return shots.filter(
     (s) =>
-      (f.folder === null || s.rootFolder === f.folder) &&
+      (f.folder === null || s.folders.includes(f.folder)) &&
       (f.camera === null || s.camera === f.camera) &&
       (f.year === null || (f.year === 'none' ? s.year === null : s.year === f.year)),
   )
@@ -25,11 +25,11 @@ function countBy<T>(items: T[]): Map<T, number> {
 
 /** Options per list; each list's counts apply only the other two filters. */
 export function filterOptions(shots: Shot[], f: Filters) {
-  const byFolder = countBy(applyFilters(shots, { ...f, folder: null }).map((s) => s.rootFolder))
+  const byFolder = countBy(applyFilters(shots, { ...f, folder: null }).flatMap((s) => s.folders))
   const byCamera = countBy(applyFilters(shots, { ...f, camera: null }).flatMap((s) => (s.camera ? [s.camera] : [])))
   const byYear = countBy(applyFilters(shots, { ...f, year: null }).map((s) => s.year ?? ('none' as const)))
 
-  const folderOrder = [...new Set(shots.map((s) => s.rootFolder))]
+  const folderOrder = [...new Set(shots.flatMap((s) => s.folders))]
   const folders: OptionItem[] = folderOrder.map((value) => ({ value, count: byFolder.get(value) ?? 0 }))
 
   const allCameras = [...new Set(shots.flatMap((s) => (s.camera ? [s.camera] : [])))]

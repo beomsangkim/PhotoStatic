@@ -131,3 +131,16 @@ describe('pruneFilters', () => {
     expect(pruneFilters(keep, opts)).toBe(keep)
   })
 })
+
+describe('shots from several folders', () => {
+  const shots = [shot({ rootFolder: 'RAW', folders: ['RAW', 'Export'] }), shot({ rootFolder: 'RAW', folders: ['RAW'] })]
+  it('match a filter on any of their folders', () => {
+    expect(applyFilters(shots, { folder: 'Export', camera: null, year: null })).toHaveLength(1)
+  })
+  it('list every folder as an option', () => {
+    expect(filterOptions(shots, { folder: null, camera: null, year: null }).folders).toEqual([
+      { value: 'RAW', count: 2 },
+      { value: 'Export', count: 1 },
+    ])
+  })
+})

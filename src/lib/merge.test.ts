@@ -45,3 +45,12 @@ describe('mergeShots', () => {
     expect(s.lens).toBe('Unknown Lens')
   })
 })
+
+describe('mergeShots folders', () => {
+  it('keeps every folder a merged shot came from', () => {
+    const e = { model: 'Z 6_2', dateTimeOriginal: '2025:03:01 18:00:00' }
+    const [s, ...rest] = mergeShots([rec('IMG_1.NEF', e, 'RAW'), rec('IMG_1.JPG', e, 'Export')])
+    expect(rest).toHaveLength(0)
+    expect(s.folders).toEqual(['RAW', 'Export'])
+  })
+})

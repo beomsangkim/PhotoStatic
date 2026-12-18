@@ -121,6 +121,15 @@ export function Dashboard({ p }: { p: ExifParser }) {
             </Select>
           </div>
 
+          {p.error && (
+            <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded border border-line bg-panel px-4 py-3 text-[13px]">
+              <span>{p.error}</span>
+              <Button size="sm" onClick={p.start}>
+                다시 시도
+              </Button>
+            </div>
+          )}
+
           {s.shots === 0 ? (
             <div className="mt-16 border-t border-line pt-10 text-center">
               <div className="text-[15px]">해당 조건의 사진이 없습니다</div>

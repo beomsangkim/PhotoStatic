@@ -43,7 +43,10 @@ export interface SkippedFile {
 /** One photograph; a RAW+JPG pair becomes one shot. */
 export interface Shot {
   id: string
+  /** Folder of the first file of this shot. */
   rootFolder: string
+  /** Every root folder this shot's files came from (RAW and JPG may sit in different folders). */
+  folders: string[]
   camera: string | null
   /** 'Unknown Lens' when missing. */
   lens: string

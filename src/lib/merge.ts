@@ -16,12 +16,13 @@ function fill(into: RawExif, from: RawExif): RawExif {
   return out
 }
 
-function toShot(id: string, rootFolder: string, e: RawExif, fileCount: number): Shot {
+function toShot(id: string, folders: string[], e: RawExif, fileCount: number): Shot {
   const d = parseExifDate(e.dateTimeOriginal)
   const focal35 = e.focal35 ?? e.focal ?? null
   return {
     id,
-    rootFolder,
+    rootFolder: folders[0],
+    folders,
     camera: normalizeCamera(e.make, e.model),
     lens: normalizeLens(e.lensModel),
     focal35,
@@ -39,16 +40,17 @@ function toShot(id: string, rootFolder: string, e: RawExif, fileCount: number): 
 
 /** Groups RAW+JPG (same base name, capture time and model) into one shot, keeping input order. */
 export function mergeShots(records: FileRecord[]): Shot[] {
-  const groups = new Map<string, { root: string; exif: RawExif; count: number }>()
+  const groups = new Map<string, { roots: string[]; exif: RawExif; count: number }>()
   for (const r of records) {
     const key = shotKey(r)
     const g = groups.get(key)
     if (g) {
       g.exif = fill(g.exif, r.exif)
       g.count++
+      if (!g.roots.includes(r.rootFolder)) g.roots.push(r.rootFolder)
     } else {
-      groups.set(key, { root: r.rootFolder, exif: r.exif, count: 1 })
+      groups.set(key, { roots: [r.rootFolder], exif: r.exif, count: 1 })
     }
   }
-  return [...groups].map(([key, g]) => toShot(key, g.root, g.exif, g.count))
+  return [...groups].map(([key, g]) => toShot(key, g.roots, g.exif, g.count))
 }

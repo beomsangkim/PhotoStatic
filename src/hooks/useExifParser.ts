@@ -16,9 +16,14 @@ export function useExifParser() {
 
   const run = useCallback((files: InputFile[]) => {
     stop()
-    dispatch({ type: 'start', total: files.length })
+    dispatch({ type: 'start', files })
     if (!files.length) return dispatch({ type: 'finished' })
-    const w = new Worker(new URL('../worker/exif.worker.ts', import.meta.url), { type: 'module' })
+    let w: Worker
+    try {
+      w = new Worker(new URL('../worker/exif.worker.ts', import.meta.url), { type: 'module' })
+    } catch {
+      return dispatch({ type: 'failed' })
+    }
     worker.current = w
     w.onmessage = (e: MessageEvent<WorkerOut>) => {
       const m = e.data
@@ -29,7 +34,7 @@ export function useExifParser() {
       }
     }
     w.onerror = () => {
-      dispatch({ type: 'finished' })
+      dispatch({ type: 'failed' })
       stop()
     }
     w.postMessage({ type: 'start', files } satisfies WorkerIn)

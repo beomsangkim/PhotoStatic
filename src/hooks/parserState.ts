@@ -9,14 +9,18 @@ export interface ParserState {
   progress: { done: number; total: number }
   isSample: boolean
   lastRemoved: { root: string; records: FileRecord[]; skipped: SkippedFile[] } | null
+  /** Files of the current run, restored to pending if the worker fails. */
+  inFlight: InputFile[]
+  error: string | null
 }
 
 export type ParserAction =
   | { type: 'queue'; files: InputFile[] }
   | { type: 'unqueueFolder'; root: string }
-  | { type: 'start'; total: number }
+  | { type: 'start'; files: InputFile[] }
   | { type: 'chunk'; records: FileRecord[]; skipped: SkippedFile[]; done: number; total: number }
   | { type: 'finished' }
+  | { type: 'failed' }
   | { type: 'removeFolder'; root: string }
   | { type: 'restoreFolder' }
   | { type: 'loadSample'; records: FileRecord[]; skipped: SkippedFile[] }
@@ -30,6 +34,8 @@ export const initialState: ParserState = {
   progress: { done: 0, total: 0 },
   isSample: false,
   lastRemoved: null,
+  inFlight: [],
+  error: null,
 }
 
 const settled = (s: ParserState): ParserState['status'] => (s.records.length || s.skipped.length ? 'ready' : 'idle')
@@ -45,16 +51,18 @@ export function parserReducer(s: ParserState, a: ParserAction): ParserState {
     case 'queue': {
       const have = new Set(s.pending.map(fileKeyOf))
       const add = a.files.filter((f) => !have.has(fileKeyOf(f)) && have.add(fileKeyOf(f)))
-      return { ...s, pending: [...s.pending, ...add] }
+      return { ...s, pending: [...s.pending, ...add], error: null }
     }
     case 'unqueueFolder':
       return { ...s, pending: s.pending.filter((f) => f.rootFolder !== a.root) }
     case 'start':
-      return { ...s, status: 'parsing', pending: [], progress: { done: 0, total: a.total }, isSample: false, lastRemoved: null }
+      return { ...s, status: 'parsing', inFlight: a.files, pending: [], error: null, progress: { done: 0, total: a.files.length }, isSample: false, lastRemoved: null }
     case 'chunk':
       return { ...s, records: [...s.records, ...a.records], skipped: [...s.skipped, ...a.skipped], progress: { done: a.done, total: a.total } }
     case 'finished':
-      return { ...s, status: settled(s) }
+      return { ...s, status: settled(s), inFlight: [] }
+    case 'failed':
+      return { ...s, status: settled(s), pending: s.inFlight, inFlight: [], error: '분석 도구를 불러오지 못했습니다. 페이지를 새로고침하거나 다시 시도해 주세요' }
     case 'removeFolder': {
       const next = {
         ...s,

@@ -31,5 +31,6 @@ export function shot(p: Partial<Shot> = {}): Shot {
     weekday: 5,
     fileCount: 1,
     ...p,
+    folders: p.folders ?? [p.rootFolder ?? 'A'],
   }
 }

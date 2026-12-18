@@ -22,7 +22,7 @@ describe('parserReducer', () => {
     expect(toParse(s).map((f) => f.relPath)).toEqual(['b.jpg'])
   })
   it('starts, accumulates chunks and finishes', () => {
-    let s = parserReducer({ ...initialState, pending: [input('A', 'a.jpg')] }, { type: 'start', total: 1 })
+    let s = parserReducer({ ...initialState, pending: [input('A', 'a.jpg')] }, { type: 'start', files: [input('A', 'a.jpg')] })
     expect(s.status).toBe('parsing')
     expect(s.pending).toEqual([])
     s = parserReducer(s, { type: 'chunk', records: [rec('a.jpg', { model: 'X' })], skipped: [], done: 1, total: 1 })
@@ -31,7 +31,7 @@ describe('parserReducer', () => {
     expect(s.status).toBe('ready')
   })
   it('returns to idle when nothing was read', () => {
-    let s = parserReducer(initialState, { type: 'start', total: 1 })
+    let s = parserReducer(initialState, { type: 'start', files: [input('A', 'a.jpg')] })
     s = parserReducer(s, { type: 'finished' })
     expect(s.status).toBe('idle')
   })
@@ -55,5 +55,18 @@ describe('parserReducer', () => {
     expect([s.status, s.isSample]).toEqual(['ready', true])
     s = parserReducer(s, { type: 'reset' })
     expect(s).toEqual(initialState)
+  })
+})
+
+describe('parser failure', () => {
+  it('restores the queued files and records an error when the worker fails', () => {
+    const files = [input('A', 'a.jpg')]
+    let s = parserReducer(initialState, { type: 'queue', files })
+    s = parserReducer(s, { type: 'start', files })
+    s = parserReducer(s, { type: 'failed' })
+    expect(s.status).toBe('idle')
+    expect(s.pending).toEqual(files)
+    expect(s.error).toBeTruthy()
+    expect(parserReducer(s, { type: 'start', files: [input('A', 'a.jpg')] }).error).toBeNull()
   })
 })
