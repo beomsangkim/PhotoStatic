@@ -11,7 +11,7 @@ function jpeg(withExif: boolean): File {
     parts.push(new Uint8Array([0xff, 0xe1, len >> 8, len & 0xff]), payload)
   }
   parts.push(new Uint8Array([0xff, 0xda, 0, 2]), new Uint8Array(64), new Uint8Array([0xff, 0xd9]))
-  return new File([concat(...parts)], 'a.jpg')
+  return new File([concat(...parts).buffer as ArrayBuffer], 'a.jpg')
 }
 
 describe('mapExifr', () => {
