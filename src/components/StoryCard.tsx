@@ -11,6 +11,12 @@ const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 const ym = (iso: string) => `${iso.slice(0, 4)}.${iso.slice(5, 7)}`
 
 /** The 1080×1920 story card. Everything is set in IBM Plex Mono so export needs one font. */
+/** Camera names keep every character on the card: longer names get a smaller size so they stay within about two lines. */
+function fitSize(label: string, columns: number): number {
+  const perLine = columns <= 2 ? 30 : 15
+  return label.length <= perLine ? 23 : label.length <= perLine * 2 ? 20 : 17
+}
+
 export const StoryCard = forwardRef<HTMLDivElement, { data: CardData }>(function StoryCard({ data: d }, ref) {
   const c = CARD_THEMES[d.theme]
   const label = (t: string) => <div style={{ fontSize: 24, letterSpacing: '.14em', color: c.t3 }}>{t}</div>
@@ -104,17 +110,13 @@ export const StoryCard = forwardRef<HTMLDivElement, { data: CardData }>(function
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: `repeat(${d.cameras.length}, minmax(0, 1fr))`, gap: 20, marginTop: 18 }}>
               {d.cameras.map((cam, i) => {
-                const [make, ...model] = cam.label.split(' ')
                 return (
                   <div key={cam.label} style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <span style={{ width: 18, height: 18, borderRadius: 3, background: cam.label === 'OTHER' ? c.seg[3] : c.seg[i], flexShrink: 0 }} />
                       <span style={{ fontSize: 34, fontWeight: 500 }}>{cam.pct}%</span>
                     </div>
-                    <div style={{ fontSize: 23, color: c.t2, lineHeight: 1.3, marginTop: 6, overflow: 'hidden' }}>
-                      <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{make}</div>
-                      <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{model.join(' ') || '\u00a0'}</div>
-                    </div>
+                    <div style={{ fontSize: fitSize(cam.label, d.cameras.length), color: c.t2, lineHeight: 1.3, marginTop: 6, overflowWrap: 'anywhere' }}>{cam.label}</div>
                   </div>
                 )
               })}
@@ -187,7 +189,7 @@ export const StoryCard = forwardRef<HTMLDivElement, { data: CardData }>(function
         {facts.map(([k, v]) => (
           <div key={k} style={{ display: 'flex', gap: 14, alignItems: 'baseline', minWidth: 0, flex: k === 'LENS' ? '1 1 0' : '0 0 auto', justifyContent: k === 'LENS' ? 'flex-end' : undefined }}>
             <span style={{ fontSize: 22, letterSpacing: '.14em', color: c.t3 }}>{k}</span>
-            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v ?? '—'}</span>
+            <span style={k === 'LENS' ? { textAlign: 'right', lineHeight: 1.25, overflowWrap: 'anywhere', fontSize: v && v.length > 26 ? 22 : undefined } : { whiteSpace: 'nowrap' }}>{v ?? '—'}</span>
           </div>
         ))}
       </div>

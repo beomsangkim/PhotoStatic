@@ -1,4 +1,4 @@
-export const UNKNOWN_LENS = 'Unknown Lens'
+export const UNKNOWN_LENS = '렌즈 정보 없음'
 
 /** C0/C1 controls and bidi overrides: EXIF strings come from the file, so they must not reorder or hide card text. */
 const UNSAFE = '[\\u0000-\\u001f\\u007f-\\u009f\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]'
@@ -21,10 +21,12 @@ export function normalizeCamera(make?: string, model?: string): string | null {
   return `${mk} ${md}`
 }
 
+/** Placeholders cameras write when no lens reported itself (manual or adapted lenses). */
+export const isPlaceholderLens = (l: string) => !l || /^-+$/.test(l) || /^0(\.0)?\s*mm\s*f\/0(\.0)?$/i.test(l)
+
 export function normalizeLens(lens?: string): string {
   const l = clean(lens)
-  if (!l || /^-+$/.test(l) || /^0(\.0)?\s*mm\s*f\/0(\.0)?$/i.test(l)) return UNKNOWN_LENS
-  return l
+  return isPlaceholderLens(l) ? UNKNOWN_LENS : l
 }
 
 /** Reads 'YYYY:MM:DD HH:MM:SS' as written by the camera. weekday: 0 = Monday … 6 = Sunday. */

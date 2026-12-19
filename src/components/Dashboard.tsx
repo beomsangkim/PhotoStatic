@@ -3,6 +3,7 @@ import { ChevronDown, FolderOpen, Images, Plus, RotateCcw, X } from 'lucide-reac
 import type { CardTheme, Filters, YearFilter } from '../types/exif'
 import type { ExifParser } from '../hooks/useExifParser'
 import { mergeShots } from '../lib/merge'
+import { UNKNOWN_LENS } from '../lib/normalize'
 import { applyFilters, computeStats, filterLabel, filterOptions, pruneFilters, toCardData } from '../lib/aggregate'
 import { formatHourRange, formatInt, formatPeriod } from '../lib/format'
 import { WEEKDAYS_KO } from '../lib/theme'
@@ -172,6 +173,11 @@ export function Dashboard({ p }: { p: ExifParser }) {
                 </Section>
                 <Section title="렌즈" sub={`${formatInt(s.lensKinds)}종`}>
                   <HBarList data={s.lensShares} labelWidth={190} />
+                  {s.lensShares.some((l) => l.label === UNKNOWN_LENS) && (
+                    <p className="mt-3 text-[13px] text-ink2">
+                      {UNKNOWN_LENS}: 사진에 렌즈 이름이 기록되지 않았습니다. 수동 렌즈나 어댑터로 단 렌즈, 렌즈 정보를 남기지 않는 일부 카메라에서 이렇게 나옵니다.
+                    </p>
+                  )}
                 </Section>
                 <Section title="조리개" sub="가까운 스톱으로 묶음">
                   <StopColumns data={s.apertureStops} />

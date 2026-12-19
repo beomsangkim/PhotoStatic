@@ -14,6 +14,24 @@ function jpeg(withExif: boolean): File {
   return new File([concat(...parts).buffer as ArrayBuffer], 'a.jpg')
 }
 
+describe('mapExifr lens fallbacks', () => {
+  it('uses the Lens tag when LensModel is missing', () => {
+    expect(mapExifr({ Lens: 'AF-S Nikkor 50mm f/1.8G' }).lensModel).toBe('AF-S Nikkor 50mm f/1.8G')
+  })
+  it('describes the lens from LensInfo when no name was written', () => {
+    expect(mapExifr({ LensInfo: [23, 23, 2, 2] }).lensModel).toBe('23mm f/2')
+    expect(mapExifr({ LensInfo: [18, 55, 2.8, 4], LensMake: 'FUJIFILM' }).lensModel).toBe('FUJIFILM 18-55mm f/2.8-4')
+    expect(mapExifr({ LensInfo: [24, 70, 2.8, 2.8] }).lensModel).toBe('24-70mm f/2.8')
+  })
+  it('skips placeholder lens names like ---- for the next source', () => {
+    expect(mapExifr({ LensModel: '----', LensInfo: [35, 35, 1.8, 1.8] }).lensModel).toBe('35mm f/1.8')
+  })
+  it('ignores empty LensInfo and prefers LensModel', () => {
+    expect(mapExifr({ LensInfo: [0, 0, 0, 0] }).lensModel).toBeUndefined()
+    expect(mapExifr({ LensModel: 'XF23mmF1.4 R', LensInfo: [23, 23, 1.4, 1.4] }).lensModel).toBe('XF23mmF1.4 R')
+  })
+})
+
 describe('mapExifr', () => {
   it('maps exifr keys to RawExif', () => {
     expect(

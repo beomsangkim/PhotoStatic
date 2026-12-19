@@ -13,10 +13,10 @@ export function HBarList({ data, labelWidth, monoLabels }: { data: Share[]; labe
           <li
             key={d.label}
             title={`${d.label} · ${formatInt(d.count)}컷 · ${d.pct}%`}
-            className="grid h-8 items-center gap-3 text-sm"
+            className="grid min-h-8 items-center gap-3 py-1 text-sm"
             style={{ gridTemplateColumns: `${labelWidth}px minmax(0,1fr) 44px` }}
           >
-            <span className={`truncate ${monoLabels ? 'num text-[13px]' : ''} ${top ? 'font-semibold text-ink' : 'text-ink2'}`}>{d.label}</span>
+            <span className={`leading-snug [overflow-wrap:anywhere] ${monoLabels ? 'num text-[13px]' : ''} ${top ? 'font-semibold text-ink' : 'text-ink2'}`}>{d.label}</span>
             <span className="h-3.5 rounded-[3px] bg-track">
               <span className={`anim-grow-x block h-full rounded-[3px] ${top ? 'bg-accent' : 'bg-bar'}`} style={{ ...delay(120 + i * 50), width: max ? `${Math.max(d.count ? 1 : 0, (d.count / max) * 100)}%` : 0 }} />
             </span>

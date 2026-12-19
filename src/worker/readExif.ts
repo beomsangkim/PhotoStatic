@@ -2,9 +2,10 @@ import exifr from 'exifr'
 import type { RawExif, SkipReason } from '../types/exif'
 import { extractCr3 } from './cr3'
 import { findRafJpeg } from './raf'
+import { isPlaceholderLens } from '../lib/normalize'
 
 const PICK = [
-  'Make', 'Model', 'LensModel', 'FocalLengthIn35mmFormat', 'FocalLength', 'FNumber',
+  'Make', 'Model', 'LensModel', 'Lens', 'LensInfo', 'LensMake', 'FocalLengthIn35mmFormat', 'FocalLength', 'FNumber',
   'ExposureTime', 'ISO', 'ISOSpeedRatings', 'DateTimeOriginal', 'SubSecTimeOriginal',
 ]
 const OPTS = { pick: PICK, reviveValues: false, translateValues: false, mergeOutput: true }
@@ -15,11 +16,28 @@ const num = (v: unknown) => {
   return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : undefined
 }
 
+const lensName = (v: unknown) => {
+  const s = str(v)
+  return s && !isPlaceholderLens(s) ? s : undefined
+}
+const trimNum = (n: number) => String(Math.round(n * 10) / 10)
+
+/** Many bodies (fixed-lens compacts, older DSLRs) skip LensModel but write LensInfo: [min mm, max mm, min f, max f]. */
+function lensFromInfo(info: unknown, make: unknown): string | undefined {
+  if (!Array.isArray(info) || info.length < 2) return undefined
+  const [lo, hi, fLo, fHi] = info.map((v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0))
+  if (!lo) return undefined
+  const mm = hi && hi !== lo ? `${trimNum(lo)}-${trimNum(hi)}mm` : `${trimNum(lo)}mm`
+  const f = fLo ? ` f/${trimNum(fLo)}${fHi && fHi !== fLo ? `-${trimNum(fHi)}` : ''}` : ''
+  const brand = str(make)
+  return `${brand ? `${brand} ` : ''}${mm}${f}`
+}
+
 export function mapExifr(o: Record<string, unknown>): RawExif {
   const out: RawExif = {
     make: str(o.Make),
     model: str(o.Model),
-    lensModel: str(o.LensModel),
+    lensModel: lensName(o.LensModel) ?? lensName(o.Lens) ?? lensFromInfo(o.LensInfo, o.LensMake),
     focal35: num(o.FocalLengthIn35mmFormat),
     focal: num(o.FocalLength),
     fNumber: num(o.FNumber),
