@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
-import { CREATOR_HANDLE, CREATOR_URL } from '../lib/site'
+import { CREATOR_HANDLE, CREATOR_URL, SHOW_CREDIT } from '../lib/site'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary'; size?: 'sm' | 'md' }
 
@@ -101,6 +101,7 @@ export function Header({ children }: { children?: ReactNode }) {
 
 /** Creator credit; links to the creator's Instagram. */
 export function Credit({ className = '' }: { className?: string }) {
+  if (!SHOW_CREDIT) return null
   return (
     <p className={`text-[13px] text-ink3 ${className}`}>
       만든 사람{' '}

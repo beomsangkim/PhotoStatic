@@ -5,7 +5,7 @@ import { formatHourRange, formatInt } from '../lib/format'
 import { fitFontSize } from '../lib/cardText'
 import { APERTURE_STOPS } from '../lib/bins'
 import { DAILY_WEEKS, unpackLevels, windowStart } from '../lib/daily'
-import { CREATOR_HANDLE } from '../lib/site'
+import { CREATOR_HANDLE, SHOW_CREDIT } from '../lib/site'
 
 const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 const ym = (iso: string) => `${iso.slice(0, 4)}.${iso.slice(5, 7)}`
@@ -197,7 +197,7 @@ export const StoryCard = forwardRef<HTMLDivElement, { data: CardData }>(function
       <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 24 }}>
         <div style={{ fontSize: 24, letterSpacing: '.12em', color: c.t3, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{d.filterLabel ?? ''}</div>
         <div style={{ fontSize: 24, color: c.t3, flexShrink: 0 }}>
-          <span style={{ letterSpacing: '.2em' }}>exif log</span> by @{CREATOR_HANDLE}
+          <span style={{ letterSpacing: '.2em' }}>exif log</span>{SHOW_CREDIT && ` by @${CREATOR_HANDLE}`}
         </div>
       </div>
     </div>
