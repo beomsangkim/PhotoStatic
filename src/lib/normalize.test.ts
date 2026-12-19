@@ -44,3 +44,10 @@ describe('parseExifDate', () => {
     expect(parseExifDate('garbage')).toBeNull()
   })
 })
+
+describe('control characters', () => {
+  it('strips control and bidi-override characters from EXIF strings', () => {
+    expect(normalizeCamera('NIK\u0000ON', 'Z\u202e 8\u0007')).toBe('NIKON Z 8')
+    expect(normalizeLens('35mm\u2066 f/1.8')).toBe('35mm f/1.8')
+  })
+})

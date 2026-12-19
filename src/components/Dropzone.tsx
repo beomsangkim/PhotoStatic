@@ -95,7 +95,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
 
         <p className="mt-10 flex items-center gap-2 text-sm text-ink2">
           <Lock className="size-4 shrink-0 text-ink2" aria-hidden />
-          사진은 서버로 전송되지 않으며 브라우저 안에서만 안전하게 분석됩니다
+          사진과 EXIF는 브라우저 밖으로 나가지 않습니다. 방문 수만 쿠키 없이 집계합니다.
         </p>
         {mobile && <p className="mt-3 text-sm text-ink2">사진이 많으면 PC에서 폴더째 분석한 뒤 QR로 카드를 받는 편이 빠릅니다.</p>}
         <Credit className="mt-12 border-t border-line pt-4" />

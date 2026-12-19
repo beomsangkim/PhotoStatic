@@ -1,6 +1,12 @@
 export const UNKNOWN_LENS = 'Unknown Lens'
 
-const clean = (s?: string) => (s ?? '').replace(/\s+/g, ' ').trim()
+/** C0/C1 controls and bidi overrides: EXIF strings come from the file, so they must not reorder or hide card text. */
+const UNSAFE = '[\\u0000-\\u001f\\u007f-\\u009f\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]'
+const UNSAFE_ALL = new RegExp(UNSAFE, 'g')
+const UNSAFE_ANY = new RegExp(UNSAFE)
+export const hasUnsafeChars = (s: string) => UNSAFE_ANY.test(s)
+
+const clean = (s?: string) => (s ?? '').replace(UNSAFE_ALL, '').replace(/\s+/g, ' ').trim()
 
 const MAKE_SUFFIX = /\s+(CORPORATION|CORP\.?|IMAGING CORP\.?|CO\.,?\s*LTD\.?|COMPANY|INC\.?)$/i
 

@@ -189,3 +189,15 @@ describe('shots from several folders', () => {
     ])
   })
 })
+
+describe('toCardData share-link limits', () => {
+  it('clips long labels so the share link still decodes', async () => {
+    const { decodeCard, encodeCard } = await import('./shareLink')
+    const camera = 'C'.repeat(200)
+    const label = filterLabel({ folder: 'F'.repeat(150), camera, year: 2025 })
+    const c = toCardData(computeStats([shot({ camera, lens: 'L'.repeat(200) })]), label, 'dark')
+    expect(c.filterLabel!.length).toBeLessThanOrEqual(120)
+    expect(c.filterLabel!.endsWith('…')).toBe(true)
+    expect(decodeCard(encodeCard(c))).toEqual(c)
+  })
+})
