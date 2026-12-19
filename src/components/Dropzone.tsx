@@ -4,7 +4,7 @@ import type { ExifParser } from '../hooks/useExifParser'
 import { collectFromEntries, type FileSystemEntryLike } from '../lib/collectFiles'
 import { formatInt } from '../lib/format'
 import { generateSample } from '../lib/sample'
-import { Button, Card, Header } from './ui'
+import { Button, Card, Credit, Header } from './ui'
 import { FolderInput } from './FolderInput'
 
 const NO_PHOTOS = '사진 파일을 찾지 못했습니다. JPG, HEIC, RAW 파일이 든 폴더인지 확인해 주십시오'
@@ -114,6 +114,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
           사진은 서버로 전송되지 않으며 브라우저 안에서만 안전하게 분석됩니다
         </p>
         <p className="mt-3 text-sm text-ink2 sm:hidden">휴대폰에서는 폴더 선택이 제한될 수 있습니다. PC에서 분석한 뒤 QR로 카드를 받아 보십시오.</p>
+        <Credit className="mt-12 border-t border-line pt-4" />
       </main>
     </div>
   )

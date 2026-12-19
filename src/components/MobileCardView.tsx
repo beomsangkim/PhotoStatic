@@ -4,7 +4,7 @@ import type { CardData, CardTheme } from '../types/exif'
 import { downloadBlob, renderCardPng } from '../lib/exportPng'
 import { pngFileName } from '../lib/cardText'
 import { ScaledCard } from './StoryCard'
-import { Button, Logo, Segmented, ThemeToggle } from './ui'
+import { Button, Credit, Logo, Segmented, ThemeToggle } from './ui'
 
 const home = () => location.origin + location.pathname
 
@@ -36,6 +36,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
         <a href={home()} className="text-[13px] text-ink2 underline underline-offset-3">
           내 사진 분석하기
         </a>
+        <Credit />
       </div>
     )
 
@@ -96,6 +97,7 @@ export function MobileCardView({ data }: { data: CardData | null }) {
       <a href={home()} className="mt-6 text-center text-sm text-ink2 underline underline-offset-3">
         내 사진도 분석하기
       </a>
+      <Credit className="mt-4 text-center" />
     </div>
   )
 }

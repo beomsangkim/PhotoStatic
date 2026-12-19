@@ -3,6 +3,7 @@ import type { CardData } from '../types/exif'
 import { CARD_THEMES, FONT_MONO } from '../lib/theme'
 import { formatHourRange, formatInt } from '../lib/format'
 import { fitFontSize } from '../lib/cardText'
+import { CREATOR_HANDLE } from '../lib/site'
 
 const INNER = 1080 - 104 * 2
 
@@ -71,7 +72,9 @@ export const StoryCard = forwardRef<HTMLDivElement, { data: CardData }>(function
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 24 }}>
         <div style={{ fontSize: 24, letterSpacing: '.12em', color: c.t3, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{d.filterLabel ?? ''}</div>
-        <div style={{ fontSize: 24, letterSpacing: '.2em', color: c.t3, flexShrink: 0 }}>exif log</div>
+        <div style={{ fontSize: 24, color: c.t3, flexShrink: 0 }}>
+          <span style={{ letterSpacing: '.2em' }}>exif log</span> by @{CREATOR_HANDLE}
+        </div>
       </div>
     </div>
   )

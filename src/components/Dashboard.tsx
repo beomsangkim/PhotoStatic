@@ -7,7 +7,7 @@ import { applyFilters, computeStats, filterLabel, filterOptions, pruneFilters, t
 import { formatHourRange, formatInt, formatPeriod } from '../lib/format'
 import { WEEKDAYS_KO } from '../lib/theme'
 import { delay } from '../lib/motion'
-import { Button, Card, Header, Section } from './ui'
+import { Button, Card, Credit, Header, Section } from './ui'
 import { FolderInput } from './FolderInput'
 import { ReadoutStrip } from './Readout'
 import { SkipList } from './SkipList'
@@ -188,6 +188,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
         <aside>
           <div className="anim-rise lg:sticky lg:top-[84px]" style={delay(120)}>
             <CardRail data={card} theme={theme} onTheme={setTheme} />
+            <Credit className="mt-3 px-1" />
           </div>
         </aside>
       </div>
