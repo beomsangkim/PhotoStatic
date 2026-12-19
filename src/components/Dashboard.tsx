@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, FolderOpen, Plus, RotateCcw, X } from 'lucide-react'
+import { ChevronDown, FolderOpen, Images, Plus, RotateCcw, X } from 'lucide-react'
 import type { CardTheme, Filters, YearFilter } from '../types/exif'
 import type { ExifParser } from '../hooks/useExifParser'
 import { mergeShots } from '../lib/merge'
@@ -60,8 +60,8 @@ export function Dashboard({ p }: { p: ExifParser }) {
             <FolderOpen /> <span className="max-sm:sr-only">내 사진 분석하기</span>
           </Button>
         ) : (
-          <Button size="sm" onClick={intake.pick}>
-            <Plus /> <span className="max-sm:sr-only">폴더 추가</span>
+          <Button size="sm" onClick={intake.mobile ? intake.pickPhotos : intake.pick}>
+            {intake.mobile ? <Images /> : <Plus />} <span className="max-sm:sr-only">{intake.mobile ? '사진 추가' : '폴더 추가'}</span>
           </Button>
         )}
         <Button size="sm" onClick={p.reset}>

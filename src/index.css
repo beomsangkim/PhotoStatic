@@ -22,6 +22,10 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+/* "only" tells the browser this page picks its own colors, so phone "force dark" modes
+   (Samsung Internet, Chrome auto-dark, in-app WebViews) do not repaint the light theme dark. */
+:root { color-scheme: only light; }
+
 :root[data-theme="dark"] {
   --color-bg: #1B1C1E;
   --color-panel: #242629;
@@ -36,7 +40,7 @@
   --color-accent: #3DB866;
   --color-sel: #E6E8EB;
   --color-onsel: #1B1C1E;
-  color-scheme: dark;
+  color-scheme: only dark;
 }
 
 html, body { background: var(--color-bg); color: var(--color-ink); }

@@ -2,6 +2,13 @@ import type { InputFile } from '../types/exif'
 
 export const SUPPORTED_EXT = new Set(['jpg', 'jpeg', 'heic', 'heif', 'tif', 'tiff', 'nef', 'arw', 'cr2', 'cr3', 'raf', 'dng'])
 export const LOOSE_ROOT = '(폴더 밖 파일)'
+/** Group name for photos picked one by one (the phone photo picker). */
+export const PICKED_ROOT = '선택한 사진'
+
+/** Phones and tablets, whose browsers cannot pick a folder. iPadOS reports a Mac user agent, so touch decides there. */
+export function isMobileDevice(ua: string, maxTouchPoints: number): boolean {
+  return /iPhone|iPad|iPod|Android|Mobile/i.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1)
+}
 
 export function isSupported(name: string): boolean {
   const dot = name.lastIndexOf('.')
@@ -48,12 +55,12 @@ export async function collectFromEntries(entries: FileSystemEntryLike[]): Promis
   return out
 }
 
-/** Collects supported files from an <input webkitdirectory> selection. */
-export function collectFromInput(files: FileList | File[]): InputFile[] {
+/** Collects supported files from a file input; files without a folder path go under looseRoot. */
+export function collectFromInput(files: FileList | File[], looseRoot = LOOSE_ROOT): InputFile[] {
   return Array.from(files).flatMap((file) => {
     if (!isSupported(file.name)) return []
     const parts = (file.webkitRelativePath || file.name).split('/')
-    if (parts.length === 1) return [{ file, rootFolder: LOOSE_ROOT, relPath: parts[0] }]
+    if (parts.length === 1) return [{ file, rootFolder: looseRoot, relPath: parts[0] }]
     return [{ file, rootFolder: parts[0], relPath: parts.slice(1).join('/') }]
   })
 }

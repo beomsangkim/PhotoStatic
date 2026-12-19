@@ -27,6 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', SCREEN[theme].panel)
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', `only ${theme}`)
   }, [theme])
   const setTheme = useCallback((t: ScreenTheme) => {
     set(t)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { collectFromEntries, collectFromInput, isSupported, LOOSE_ROOT, splitBySubfolder, subfolderOptions, type FileSystemEntryLike } from './collectFiles'
+import { collectFromEntries, collectFromInput, isMobileDevice, isSupported, LOOSE_ROOT, PICKED_ROOT, splitBySubfolder, subfolderOptions, type FileSystemEntryLike } from './collectFiles'
 
 const fileEntry = (name: string): FileSystemEntryLike => ({
   isFile: true,
@@ -60,6 +60,25 @@ describe('collectFromInput', () => {
     const g = new File(['x'], 'b.txt')
     Object.defineProperty(g, 'webkitRelativePath', { value: 'Trip/b.txt' })
     expect(collectFromInput([f, g])).toEqual([{ file: f, rootFolder: 'Trip', relPath: 'day1/a.jpg' }])
+  })
+  it('puts loose picked photos under the given group name', () => {
+    const f = new File(['x'], 'IMG_0001.HEIC')
+    expect(collectFromInput([f], PICKED_ROOT)).toEqual([{ file: f, rootFolder: PICKED_ROOT, relPath: 'IMG_0001.HEIC' }])
+    expect(collectFromInput([f])[0].rootFolder).toBe(LOOSE_ROOT)
+  })
+})
+
+describe('isMobileDevice', () => {
+  it('treats phones and iPads as mobile', () => {
+    expect(isMobileDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15', 5)).toBe(true)
+    expect(isMobileDevice('Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 SamsungBrowser/26.0 Mobile', 5)).toBe(true)
+    expect(isMobileDevice('Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 KAKAOTALK 10.8.0', 5)).toBe(true)
+    // iPadOS reports a desktop Mac user agent but has a touch screen.
+    expect(isMobileDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.1 Safari/605.1.15', 5)).toBe(true)
+  })
+  it('treats desktops as not mobile', () => {
+    expect(isMobileDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.1 Safari/605.1.15', 0)).toBe(false)
+    expect(isMobileDevice('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', 0)).toBe(false)
   })
 })
 

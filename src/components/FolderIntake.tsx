@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FolderPlus, X } from 'lucide-react'
-import { collectFromEntries, collectFromInput, splitBySubfolder, subfolderOptions, type FileSystemEntryLike, type SubfolderOptions } from '../lib/collectFiles'
+import { collectFromEntries, collectFromInput, isMobileDevice, splitBySubfolder, subfolderOptions, type FileSystemEntryLike, type SubfolderOptions } from '../lib/collectFiles'
 import { formatInt } from '../lib/format'
 import type { InputFile } from '../types/exif'
 import { Button } from './ui'
@@ -17,6 +17,9 @@ const hasFiles = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer
  */
 export function useFolderIntake(onFiles: (files: InputFile[]) => void) {
   const input = useRef<HTMLInputElement>(null)
+  const photos = useRef<HTMLInputElement>(null)
+  // Phone browsers cannot pick folders, so there the main action picks photos instead.
+  const [mobile] = useState(() => isMobileDevice(navigator.userAgent, navigator.maxTouchPoints ?? 0))
   const [dragging, setDragging] = useState(false)
   const [reading, setReading] = useState(false)
   const [note, setNote] = useState<string | null>(null)
@@ -85,6 +88,7 @@ export function useFolderIntake(onFiles: (files: InputFile[]) => void) {
   const ui = (
     <>
       <FolderInput ref={input} onFiles={receive} />
+      <FolderInput ref={photos} mode="photos" onFiles={receive} />
       {dragging && (
         <div className="anim-fade pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-bg/90 p-6">
           <div className="flex flex-col items-center gap-2 rounded-[10px] border-2 border-dashed border-ink bg-panel px-10 py-8 text-center shadow-lg">
@@ -111,7 +115,7 @@ export function useFolderIntake(onFiles: (files: InputFile[]) => void) {
     </>
   )
 
-  return { pick: () => input.current?.click(), dragging, reading, note, ui }
+  return { pick: () => input.current?.click(), pickPhotos: () => photos.current?.click(), mobile, dragging, reading, note, ui }
 }
 
 function SubfolderChooser({
