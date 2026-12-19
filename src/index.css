@@ -66,3 +66,21 @@ h1, h2, h3 { text-wrap: balance; }
   .anim-grow-x, .anim-grow-y, .anim-fade, .anim-rise, .indeterminate::after { animation: none; }
   .indeterminate::after { width: 100%; opacity: .3; }
 }
+
+/* Start screen: one looping picture of "pick several folders, drag them in". */
+@keyframes drag-ghost {
+  0%, 12% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  62%, 78% { transform: translate(190px, 8px); opacity: 1; }
+  90%, 100% { transform: translate(190px, 8px); opacity: 0; }
+}
+@keyframes drag-target {
+  0%, 58%, 92%, 100% { border-color: var(--color-control); background: transparent; }
+  64%, 84% { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+}
+.drag-hint-ghost { animation: drag-ghost 3.2s ease-in-out infinite; }
+.drag-hint-target { animation: drag-target 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .drag-hint-ghost { animation: none; transform: translate(190px, 8px); }
+  .drag-hint-target { animation: none; border-color: var(--color-accent); }
+}

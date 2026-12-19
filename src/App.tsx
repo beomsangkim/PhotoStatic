@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { useExifParser } from './hooks/useExifParser'
+import { useBackToStart } from './hooks/useBackToStart'
 import { readCardFromHash } from './lib/shareLink'
 import { Dropzone } from './components/Dropzone'
 import { Progress } from './components/Progress'
@@ -23,6 +24,7 @@ export default function App() {
 
 function Analyzer() {
   const p = useExifParser()
+  useBackToStart(p.status, p.reset)
   // Fetch the dashboard while the user is still picking folders, so it is ready (and from this deploy) when parsing ends.
   useEffect(() => {
     const t = setTimeout(() => void loadDashboard().catch(() => {}), 1500)
