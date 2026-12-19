@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>EXIF LOG — story card F mockups</title>
+<style>
+@font-face{font-family:Plex;src:url(../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Plex;src:url(../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2);font-weight:600}
+*{box-sizing:border-box;margin:0}
+body{background:#888;font-family:Plex,monospace}
+.card{width:1080px;height:1920px;padding:112px 104px 96px;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow:hidden}
+.dark{--bg:#0A0B0A;--text:#F2F5F2;--t2:#A3A9A3;--t3:#7F817F;--line:#262926;--track:#1E201E;--a:#3DC963;--a2:#2A9A4A;--a3:#1E6E37}
+.light{--bg:#F3F5F3;--text:#0A0B0A;--t2:#5E605E;--t3:#6D6E6D;--line:#DDDFDD;--track:#DDDFDD;--a:#166534;--a2:#3C8F57;--a3:#86BE97}
+.lbl{font-size:26px;letter-spacing:.14em;color:var(--t3)}
+.hd{display:flex;justify-content:space-between;align-items:baseline}
+.brand{font-size:30px;letter-spacing:.24em;font-weight:500}
+.period{font-size:30px;color:var(--t2)}
+.sec{border-top:2px solid var(--line);padding:34px 0}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:24px;color:var(--t3)}
+.ft b{font-weight:400;letter-spacing:.2em}
+.num{font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--track);border-radius:2px}
+.bar i{display:block;height:100%;background:var(--a);border-radius:2px}
+.cols{display:flex;align-items:flex-end;gap:6px}
+.cols i{flex:1;background:var(--a);border-radius:3px 3px 0 0;min-height:3px}
+.cols i.dim{background:var(--t3);opacity:.45}
+.axis{display:flex;justify-content:space-between;font-size:22px;color:var(--t3);margin-top:12px}
+</style>
+</head>
+<body>
+<div id="out" style="display:flex;flex-wrap:wrap;gap:40px;padding:40px"></div>
+<script>
+// Realistic hobbyist sample: three bodies.
+const D = {
+  period: '2024.03 — 2025.11', shots: 4812, cameras: 3, lenses: 7, months: 21,
+  cams: [
+    { name: 'SONY ILCE-7M4', pct: 48, lens: 'FE 35mm F1.8', lensPct: 61 },
+    { name: 'FUJIFILM X100V', pct: 32, lens: 'FUJINON 23mm F2', lensPct: 100 },
+    { name: 'RICOH GR IIIx', pct: 20, lens: 'GR 26.1mm F2.8', lensPct: 100 },
+  ],
+  focal: [['35mm', 46], ['24–28mm', 22], ['50mm', 18], ['85mm', 8]],
+  ap: [['1.4', 6], ['2', 30], ['2.8', 34], ['4', 16], ['5.6', 8], ['8', 5], ['11', 1]],
+  hours: [1,0,0,0,0,0,2,4,6,7,8,9,11,9,8,10,14,22,26,18,10,7,4,2],
+  week: [9, 8, 10, 9, 13, 27, 24],
+  month: [120,180,90,260,310,140,90,200,380,240,150,110,95,170,300,420,260,190,330,280,147],
+  heat: null,
+  iso: 400, peak: '18:00–19:00', shutter: '1/250',
+}
+// 7×24 heat, levels 0–4: weekday evenings and weekend afternoons.
+D.heat = Array.from({ length: 7 }, (_, d) => D.hours.map((h, i) => {
+  const w = d >= 5 ? (i >= 10 && i <= 19 ? 1.6 : 0.6) : (i >= 17 && i <= 20 ? 1.3 : 0.35)
+  const v = h * w * (0.7 + ((d * 7 + i * 13) % 5) / 10)
+  return v < 2 ? 0 : v < 6 ? 1 : v < 12 ? 2 : v < 20 ? 3 : 4
+}))
+const fmt = (n) => n.toLocaleString('en-US')
+const max = (a) => Math.max(...a)
+const cols = (vals, h, peakIdx, gap = 6) =>
+  `<div class="cols" style="height:${h}px;gap:${gap}px">${vals.map((v, i) => `<i style="height:${Math.max(2, (v / max(vals)) * 100)}%" class="${peakIdx != null && i !== peakIdx ? '' : ''}"></i>`).join('')}</div>`
+const head = `<div class="hd"><div class="brand">EXIF LOG</div><div class="period">${D.period}</div></div>`
+const foot = (f = '') => `<div class="ft"><span style="letter-spacing:.12em">${f}</span><span><b>exif log</b> by @pic_beom</span></div>`
+
+// ── A · KIT: the current card, extended to every camera and a 24h strip.
+const A = () => `
+${head}
+<div style="margin-top:90px"><div class="lbl">SHOTS</div>
+<div class="num" style="font-size:190px;line-height:1;font-weight:500;letter-spacing:-.04em;margin-top:18px">${fmt(D.shots)}</div>
+<div style="font-size:30px;color:var(--t2);margin-top:22px">${D.cameras} cameras · ${D.lenses} lenses</div></div>
+<div style="margin-top:56px">
+ <div class="sec"><div class="lbl" style="margin-bottom:26px">CAMERAS</div>
+ ${D.cams.map((c) => `
+  <div style="margin-bottom:22px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:40px;font-weight:500"><span>${c.name}</span><span class="num" style="color:var(--t2);font-weight:400;font-size:34px">${c.pct}%</span></div>
+   <div class="bar" style="margin:14px 0 10px"><i style="width:${c.pct}%"></i></div>
+   <div style="font-size:28px;color:var(--t2)">${c.lens}</div>
+  </div>`).join('')}
+ </div>
+ <div class="sec"><div class="lbl" style="margin-bottom:22px">FOCAL LENGTH</div>
+ ${D.focal.slice(0, 3).map(([l, p]) => `<div style="display:grid;grid-template-columns:200px 1fr 110px;gap:28px;align-items:center;height:56px;font-size:32px"><span>${l}</span><div class="bar"><i style="width:${p}%"></i></div><span class="num" style="text-align:right;color:var(--t2)">${p}%</span></div>`).join('')}
+ </div>
+ <div class="sec" style="border-bottom:2px solid var(--line)">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px"><span class="lbl">TIME OF DAY</span><span style="font-size:34px;font-weight:500">${D.peak}</span></div>
+  ${cols(D.hours, 104, 18)}
+  <div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+ </div>
+</div>
+${foot()}`
+
+// ── B · REPORT: a one-page infographic, four small charts.
+const mini = (title, value, chart) => `<div style="border-top:2px solid var(--line);padding-top:26px"><div class="lbl">${title}</div><div style="font-size:40px;font-weight:500;margin:10px 0 22px">${value}</div>${chart}</div>`
+const B = () => `
+${head}
+<div style="margin-top:96px;display:flex;justify-content:space-between;align-items:flex-end">
+ <div><div class="lbl">SHOTS</div><div class="num" style="font-size:180px;line-height:1;font-weight:500;letter-spacing:-.04em;margin-top:16px">${fmt(D.shots)}</div></div>
+ <div style="text-align:right;font-size:30px;line-height:1.7;color:var(--t2)"><div><span style="color:var(--text);font-weight:500">${D.cameras}</span> cameras</div><div><span style="color:var(--text);font-weight:500">${D.lenses}</span> lenses</div><div><span style="color:var(--text);font-weight:500">${D.months}</span> months</div></div>
+</div>
+<div class="sec" style="margin-top:70px"><div class="lbl" style="margin-bottom:24px">CAMERAS</div>
+ <div style="display:flex;gap:4px;height:40px">${D.cams.map((c, i) => `<div style="width:${c.pct}%;background:var(--${['a', 'a2', 'a3'][i]});border-radius:3px"></div>`).join('')}</div>
+ <div style="display:flex;gap:4px;margin-top:18px">${D.cams.map((c) => `<div style="width:${c.pct}%;min-width:0"><div class="num" style="font-size:34px;font-weight:500">${c.pct}%</div><div style="font-size:24px;color:var(--t2);line-height:1.3">${c.name.replace(' ', '<br>')}</div></div>`).join('')}</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:56px;row-gap:36px;margin-top:8px">
+ ${mini('FOCAL', '35mm', D.focal.map(([l, p]) => `<div style="display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center;height:40px;font-size:24px"><span>${l}</span><div class="bar" style="height:12px"><i style="width:${(p / 46) * 100}%"></i></div></div>`).join(''))}
+ ${mini('APERTURE', 'f/2.8', cols(D.ap.map((a) => a[1]), 150, 2, 10) + `<div class="axis">${D.ap.map((a) => `<span style="flex:1;text-align:center">${a[0]}</span>`).join('')}</div>`)}
+ ${mini('TIME OF DAY', D.peak, cols(D.hours, 150, 18, 3) + '<div class="axis"><span>00</span><span>12</span><span>24</span></div>')}
+ ${mini('WEEKDAY', 'SAT', cols(D.week, 150, 5, 12) + `<div class="axis">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => `<span style="flex:1;text-align:center">${d}</span>`).join('')}</div>`)}
+</div>
+<div class="sec" style="margin-top:36px;border-bottom:2px solid var(--line);display:flex;justify-content:space-between;font-size:30px"><span><span class="lbl">ISO </span> ${D.iso}</span><span><span class="lbl">SHUTTER </span> ${D.shutter}</span><span><span class="lbl">LENS </span> 35mm F1.8</span></div>
+${foot()}`
+
+// ── C · RHYTHM: time is the hero — months bar chart + week×hour heatmap.
+const C = () => `
+${head}
+<div style="margin-top:96px"><div class="lbl">SHOTS</div>
+<div style="display:flex;align-items:flex-end;gap:40px;margin-top:16px"><div class="num" style="font-size:170px;line-height:1;font-weight:500;letter-spacing:-.04em">${fmt(D.shots)}</div><div style="font-size:30px;color:var(--t2);padding-bottom:16px">in ${D.months} months</div></div></div>
+<div style="margin-top:56px">${cols(D.month, 230, null, 8)}<div class="axis"><span>2024.03</span><span>2025.01</span><span>2025.11</span></div></div>
+<div class="sec" style="margin-top:50px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px"><span class="lbl">WHEN I SHOOT</span><span style="font-size:30px;color:var(--t2)">SAT · ${D.peak}</span></div>
+ <div style="display:grid;grid-template-columns:44px repeat(24,1fr);gap:5px;font-size:22px;color:var(--t3)">
+ ${D.heat.map((r, d) => `<span>${'MTWTFSS'[d]}</span>` + r.map((v) => `<i style="aspect-ratio:1;border-radius:4px;background:${v ? 'var(--a)' : 'var(--track)'};opacity:${[1, .28, .5, .75, 1][v]}"></i>`).join('')).join('')}
+ </div>
+ <div class="axis" style="padding-left:49px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+</div>
+<div class="sec"><div class="lbl" style="margin-bottom:20px">CAMERAS</div>
+ ${D.cams.map((c) => `<div style="display:grid;grid-template-columns:400px 1fr 90px;gap:24px;align-items:center;height:58px;font-size:32px"><span>${c.name}</span><div class="bar"><i style="width:${c.pct}%"></i></div><span class="num" style="text-align:right;color:var(--t2)">${c.pct}%</span></div>`).join('')}
+</div>
+<div class="sec" style="border-bottom:2px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:40px">
+ <div><div class="lbl">TOP LENS</div><div style="font-size:36px;font-weight:500;margin-top:12px">FE 35mm F1.8</div></div>
+ <div><div class="lbl">FOCAL</div><div style="font-size:36px;font-weight:500;margin-top:12px">35mm · 46%</div></div>
+</div>
+${foot()}`
+
+const variants = { A, B, C }
+const q = new URLSearchParams(location.search)
+const only = q.get('v'), theme = q.get('t') || 'dark'
+for (const [k, f] of Object.entries(variants)) {
+  if (only && only !== k) continue
+  const el = document.createElement('div')
+  el.className = `card ${theme}`
+  el.id = `card-${k}`
+  el.innerHTML = f()
+  document.getElementById('out').appendChild(el)
+}
+</script>
+</body>
+</html>
