@@ -5,8 +5,8 @@ import { Card } from './ui'
 /** Six "most used" values side by side, each with its share. */
 export function ReadoutStrip({ s }: { s: Stats }) {
   const cells: { k: string; v: string | null; sub: React.ReactNode; mono?: boolean }[] = [
-    { k: '카메라', v: s.topCamera?.label ?? null, sub: s.topCamera && `${s.topCamera.pct}%` },
-    { k: '렌즈', v: s.topLens?.label ?? null, sub: s.topLens && `${s.topLens.pct}%` },
+    { k: '카메라', v: s.topCamera?.label ?? null, sub: s.topCamera && `${s.topCamera.pct}%${s.cameras.length > 1 ? ` · ${s.cameras.length}대 중 1위` : ''}` },
+    { k: '렌즈', v: s.topLens?.label ?? null, sub: s.topLens && `${s.topLens.pct}%${s.lensKinds > 1 ? ` · ${s.lensKinds}종 중 1위` : ''}` },
     { k: '화각', v: s.topFocalMm?.label ?? null, sub: s.topFocalMm && `${s.topFocalMm.pct}%`, mono: true },
     { k: '조리개', v: s.topApertureStop?.label ?? null, sub: s.topApertureStop && `${s.topApertureStop.pct}%`, mono: true },
     { k: '셔터', v: s.topShutterStop?.label ?? null, sub: s.topShutterStop && `${s.topShutterStop.pct}%`, mono: true },

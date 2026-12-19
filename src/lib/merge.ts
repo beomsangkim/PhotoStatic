@@ -32,6 +32,7 @@ function toShot(id: string, folders: string[], e: RawExif, fileCount: number): S
     iso: e.iso ?? null,
     year: d?.year ?? null,
     month: d?.month ?? null,
+    day: d?.day ?? null,
     hour: d?.hour ?? null,
     weekday: d?.weekday ?? null,
     fileCount,

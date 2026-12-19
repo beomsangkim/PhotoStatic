@@ -32,10 +32,10 @@ describe('normalizeLens', () => {
 })
 
 describe('parseExifDate', () => {
-  it('reads year, month, hour and weekday without time zones', () => {
-    expect(parseExifDate('2025:03:14 18:22:01')).toEqual({ year: 2025, month: 3, hour: 18, weekday: 4 })
-    expect(parseExifDate('2025:03:15 10:00:00')).toEqual({ year: 2025, month: 3, hour: 10, weekday: 5 })
-    expect(parseExifDate('2025:03:16 23:59:59')).toEqual({ year: 2025, month: 3, hour: 23, weekday: 6 })
+  it('reads year, month, day, hour and weekday without time zones', () => {
+    expect(parseExifDate('2025:03:14 18:22:01')).toEqual({ year: 2025, month: 3, day: 14, hour: 18, weekday: 4 })
+    expect(parseExifDate('2025:03:15 10:00:00')).toEqual({ year: 2025, month: 3, day: 15, hour: 10, weekday: 5 })
+    expect(parseExifDate('2025:03:16 23:59:59')).toEqual({ year: 2025, month: 3, day: 16, hour: 23, weekday: 6 })
   })
   it('rejects empty and zeroed dates', () => {
     expect(parseExifDate('0000:00:00 00:00:00')).toBeNull()

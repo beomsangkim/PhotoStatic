@@ -22,11 +22,11 @@ export function normalizeLens(lens?: string): string {
 }
 
 /** Reads 'YYYY:MM:DD HH:MM:SS' as written by the camera. weekday: 0 = Monday … 6 = Sunday. */
-export function parseExifDate(s?: string): { year: number; month: number; hour: number; weekday: number } | null {
+export function parseExifDate(s?: string): { year: number; month: number; day: number; hour: number; weekday: number } | null {
   const m = /^(\d{4})[:-](\d{2})[:-](\d{2})[ T](\d{2})/.exec(s ?? '')
   if (!m) return null
   const [year, month, day, hour] = m.slice(1).map(Number)
   if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31 || hour > 23) return null
   const weekday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7
-  return { year, month, hour, weekday }
+  return { year, month, day, hour, weekday }
 }

@@ -57,6 +57,8 @@ export interface Shot {
   iso: number | null
   year: number | null
   month: number | null
+  /** Day of month, 1–31. */
+  day: number | null
   hour: number | null
   /** 0 = Monday … 6 = Sunday */
   weekday: number | null
@@ -103,21 +105,57 @@ export interface Stats {
   /** 7 rows (Mon–Sun) × 24 hours. */
   heat: number[][]
   hours: number[]
+  /** Shots per weekday, Mon–Sun. */
+  weekdays: number[]
+  /** Every camera by use, most used first. */
+  cameras: CameraStat[]
+  /** Known lenses (Unknown Lens excluded). */
+  lensKinds: number
+  /** Distinct dates with at least one shot. */
+  shootingDays: number
+  /** Shots per day for the 53 weeks ending on the last shooting day (see lib/daily). */
+  daily: { end: string; counts: number[] } | null
   peakHour: number | null
   peakWeekday: number | null
+}
+
+export interface CameraStat extends Share {
+  /** Most used known lens on this camera, with its share of this camera's shots. */
+  lens: string | null
+  lensPct: number
+  lensKinds: number
+  /** Most used whole-mm focal length on this camera, like '35mm'. */
+  focalMm: string | null
 }
 
 export type CardTheme = 'dark' | 'light'
 
 export interface CardData {
-  v: 1
+  v: 2
   /** 'YYYY.MM — YYYY.MM' */
   period: string | null
   shots: number
-  camera: string | null
-  lens: string | null
+  /** Distinct shooting days. */
+  days: number
+  cameraCount: number
+  lensCount: number
+  /** Up to three cameras, then 'OTHER' for the rest; pct of all shots. */
+  cameras: { label: string; pct: number }[]
+  /** Up to four focal bins, most used first. */
   focalTop: { label: string; pct: number }[]
+  /** Shape per APERTURE_STOPS entry, 0–SHAPE_MAX relative to the most used stop. */
+  aperture: number[]
+  /** 24 values, 0–SHAPE_MAX relative to the busiest hour. */
+  hours: number[]
+  /** 7 values Mon–Sun, 0–SHAPE_MAX relative to the busiest weekday. */
+  weekdays: number[]
   peakHour: number | null
+  peakWeekday: number | null
+  /** levels: packLevels() of the 53-week daily window ending on `end` ('YYYY-MM-DD'). */
+  daily: { end: string; levels: string } | null
+  iso: number | null
+  shutter: string | null
+  lens: string | null
   filterLabel: string | null
   theme: CardTheme
 }

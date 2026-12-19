@@ -97,20 +97,65 @@ describe('computeStats', () => {
   })
 })
 
-describe('toCardData', () => {
-  it('takes the top three non-empty focal bins', () => {
-    const s = computeStats([shot({ focal35: 35 }), shot({ focal35: 35 }), shot({ focal35: 50 }), shot({ focal35: 24 }), shot({ focal35: 200 })])
-    const c = toCardData(s, null, 'dark')
-    expect(c.focalTop.map((f) => f.label)).toEqual(['28–35mm', '~24mm', '50mm'])
-    expect(c.shots).toBe(5)
-    expect(c.v).toBe(1)
+describe('camera breakdown', () => {
+  const shots = [
+    shot({ camera: 'SONY ILCE-7M4', lens: 'FE 35mm F1.8', focal35: 35 }),
+    shot({ camera: 'SONY ILCE-7M4', lens: 'FE 35mm F1.8', focal35: 35 }),
+    shot({ camera: 'SONY ILCE-7M4', lens: 'FE 85mm F1.8', focal35: 85 }),
+    shot({ camera: 'FUJIFILM X100V', lens: 'Unknown Lens', focal35: 35 }),
+    shot({ camera: null, lens: 'Unknown Lens' }),
+  ]
+  it('lists every camera by use with its main known lens and focal length', () => {
+    const s = computeStats(shots)
+    expect(s.cameras.map((c) => [c.label, c.count, c.pct, c.lens, c.lensPct, c.lensKinds, c.focalMm])).toEqual([
+      ['SONY ILCE-7M4', 3, 60, 'FE 35mm F1.8', 67, 2, '35mm'],
+      ['FUJIFILM X100V', 1, 20, null, 0, 0, '35mm'],
+    ])
   })
-  it('renders missing data as nulls', () => {
-    const s = computeStats([shot({ year: null, month: null, hour: null, weekday: null, lens: 'Unknown Lens', focal35: null, camera: null })])
+  it('counts known lenses, weekdays and shooting days', () => {
+    const s = computeStats([...shots, shot({ day: 15, weekday: 6 })])
+    expect(s.lensKinds).toBe(3)
+    expect(s.weekdays).toEqual([0, 0, 0, 0, 0, 5, 1])
+    expect(s.shootingDays).toBe(2)
+    expect(s.daily?.end).toBe('2025-03-15')
+  })
+})
+
+describe('toCardData', () => {
+  it('carries up to three cameras and folds the rest into OTHER', () => {
+    const cams = ['A', 'A', 'A', 'B', 'B', 'C', 'D', 'E']
+    const c = toCardData(computeStats(cams.map((camera) => shot({ camera }))), null, 'dark')
+    expect(c.v).toBe(2)
+    expect(c.cameraCount).toBe(5)
+    expect(c.cameras).toEqual([
+      { label: 'A', pct: 38 },
+      { label: 'B', pct: 25 },
+      { label: 'C', pct: 13 },
+      { label: 'OTHER', pct: 25 },
+    ])
+  })
+  it('scales hour and weekday shapes to 0–60 and packs the daily levels', () => {
+    const c = toCardData(computeStats([shot({ hour: 18 }), shot({ hour: 18 }), shot({ hour: 9 })]), null, 'dark')
+    expect(c.hours[18]).toBe(60)
+    expect(c.hours[9]).toBe(30)
+    expect(c.hours).toHaveLength(24)
+    expect(c.weekdays).toHaveLength(7)
+    expect(c.aperture).toHaveLength(8)
+    expect(c.daily?.end).toBe('2025-03-14')
+    expect(c.daily?.levels).toHaveLength(186)
+    expect([c.days, c.iso, c.shutter, c.peakWeekday]).toEqual([1, 400, '1/250', 5])
+  })
+  it('takes the top four non-empty focal bins', () => {
+    const s = computeStats([shot({ focal35: 35 }), shot({ focal35: 35 }), shot({ focal35: 50 }), shot({ focal35: 24 }), shot({ focal35: 200 })])
+    expect(toCardData(s, null, 'dark').focalTop.map((f) => f.label)).toEqual(['28–35mm', '~24mm', '50mm', '100mm+'])
+  })
+  it('renders missing data as nulls and empty shapes', () => {
+    const s = computeStats([shot({ year: null, month: null, day: null, hour: null, weekday: null, lens: 'Unknown Lens', focal35: null, camera: null, iso: null, exposureTime: null })])
     const c = toCardData(s, null, 'light')
-    expect([c.period, c.camera, c.peakHour]).toEqual([null, null, null])
-    expect(c.lens).toBe('Unknown Lens')
+    expect([c.period, c.peakHour, c.daily, c.iso, c.shutter, c.cameraCount]).toEqual([null, null, null, null, null, 0])
+    expect(c.cameras).toEqual([])
     expect(c.focalTop).toEqual([])
+    expect(c.hours.every((h) => h === 0)).toBe(true)
   })
 })
 

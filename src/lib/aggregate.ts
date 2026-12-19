@@ -1,7 +1,8 @@
-import type { CardData, CardTheme, Filters, Share, Shot, Stats } from '../types/exif'
+import type { CameraStat, CardData, CardTheme, Filters, Share, Shot, Stats } from '../types/exif'
 import { APERTURE_STOPS, FOCAL_BINS, SHUTTER_STOPS, apertureStopIndex, focalBinIndex, shutterStopIndex } from './bins'
 import { formatPeriod, formatYm } from './format'
 import { UNKNOWN_LENS } from './normalize'
+import { SHAPE_MAX, dailyWindow, packLevels, toLevels } from './daily'
 
 export interface OptionItem<T = string> {
   value: T
@@ -94,9 +95,30 @@ export function computeStats(shots: Shot[]): Stats {
   const topLensBase = known.length ? topOf(known) : topOf(shots.map((s) => s.lens))
   const topLens = topLensBase && { ...topLensBase, pct: pct(topLensBase.count, shots.length) }
 
-  const cameras = shots.map((s) => s.camera).filter(notNull)
-  const topCameraBase = topOf(cameras)
-  const topCamera = topCameraBase && { ...topCameraBase, pct: pct(topCameraBase.count, shots.length) }
+  const byCamera = new Map<string, Shot[]>()
+  for (const s of shots) {
+    if (s.camera === null) continue
+    const list = byCamera.get(s.camera)
+    if (list) list.push(s)
+    else byCamera.set(s.camera, [s])
+  }
+  const cameras: CameraStat[] = [...byCamera]
+    .map(([label, list]) => {
+      const lenses = list.filter((s) => s.lens !== UNKNOWN_LENS).map((s) => s.lens)
+      const lens = topOf(lenses)
+      return {
+        label,
+        count: list.length,
+        pct: pct(list.length, shots.length),
+        lens: lens?.label ?? null,
+        lensPct: lens ? pct(lens.count, list.length) : 0,
+        lensKinds: new Set(lenses).size,
+        focalMm: topOf(list.map((s) => s.focal35).filter(notNull).map((f) => `${Math.round(f)}mm`))?.label ?? null,
+      }
+    })
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+  const topCamera: Share | null = cameras[0] ? { label: cameras[0].label, count: cameras[0].count, pct: cameras[0].pct } : null
+  const days = new Set(shots.flatMap((s) => (s.year !== null && s.month !== null && s.day !== null ? [s.year * 10000 + s.month * 100 + s.day] : [])))
 
   const isos = shots.map((s) => s.iso).filter(notNull).sort((a, b) => a - b)
   const mid = Math.floor(isos.length / 2)
@@ -148,25 +170,50 @@ export function computeStats(shots: Shot[]): Stats {
     shutterStops,
     heat,
     hours,
+    weekdays,
+    cameras,
+    lensKinds: new Set(known).size,
+    shootingDays: days.size,
+    daily: dailyWindow(shots),
     peakHour: argmax(hours),
     peakWeekday: argmax(weekdays),
   }
+}
+
+/** Scales counts so the largest is SHAPE_MAX; the card only draws the shape. */
+const relative = (a: number[]) => {
+  let max = 0
+  for (const v of a) if (v > max) max = v
+  return a.map((v) => (max ? Math.round((v / max) * SHAPE_MAX) : 0))
 }
 
 export function toCardData(stats: Stats, label: string | null, theme: CardTheme): CardData {
   const focalTop = stats.focalBins
     .filter((b) => b.count > 0)
     .sort((a, b) => b.count - a.count)
-    .slice(0, 3)
+    .slice(0, 4)
     .map(({ label, pct }) => ({ label, pct }))
+  const cameras = stats.cameras.slice(0, 3).map(({ label, pct }) => ({ label, pct }))
+  const rest = stats.cameras.slice(3).reduce((a, c) => a + c.count, 0)
+  if (rest) cameras.push({ label: 'OTHER', pct: pct(rest, stats.shots) })
   return {
-    v: 1,
+    v: 2,
     period: formatPeriod(stats.period),
     shots: stats.shots,
-    camera: stats.topCamera?.label ?? null,
-    lens: stats.topLens?.label ?? null,
+    days: stats.shootingDays,
+    cameraCount: stats.cameras.length,
+    lensCount: stats.lensKinds,
+    cameras,
     focalTop,
+    aperture: relative(stats.apertureStops.map((s) => s.count)),
+    hours: relative(stats.hours),
+    weekdays: relative(stats.weekdays),
     peakHour: stats.peakHour,
+    peakWeekday: stats.peakWeekday,
+    daily: stats.daily && { end: stats.daily.end, levels: packLevels(toLevels(stats.daily.counts)) },
+    iso: stats.iso?.median ?? null,
+    shutter: stats.topShutterStop?.label ?? null,
+    lens: stats.topLens?.label ?? null,
     filterLabel: label,
     theme,
   }

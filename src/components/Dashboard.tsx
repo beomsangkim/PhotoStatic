@@ -9,6 +9,8 @@ import { WEEKDAYS_KO } from '../lib/theme'
 import { delay } from '../lib/motion'
 import { Button, Card, Credit, Header, Section } from './ui'
 import { useFolderIntake } from './FolderIntake'
+import { CameraList } from './CameraList'
+import { DailyCalendar } from './charts/DailyCalendar'
 import { ReadoutStrip } from './Readout'
 import { SkipList } from './SkipList'
 import { CardRail } from './CardRail'
@@ -31,7 +33,6 @@ export function Dashboard({ p }: { p: ExifParser }) {
   const s = useMemo(() => computeStats(view), [view])
   const card = useMemo(() => toCardData(s, filterLabel(f), theme), [s, f, theme])
   const skipped = f.folder === null ? p.skipped : p.skipped.filter((x) => x.rootFolder === f.folder)
-  const lensKinds = useMemo(() => new Set(view.map((x) => x.lens)).size, [view])
 
   // Drop filter values that no longer exist (e.g. after removing a folder).
   useEffect(() => {
@@ -158,11 +159,18 @@ export function Dashboard({ p }: { p: ExifParser }) {
               <div className="anim-rise" style={delay(80)}>
                 <ReadoutStrip s={s} />
               </div>
+              {s.cameras.length > 0 && (
+                <div className="anim-rise" style={delay(110)}>
+                  <Section title="카메라" sub={`${formatInt(s.cameras.length)}대 · 누르면 그 카메라만 봅니다`}>
+                    <CameraList cameras={s.cameras} active={f.camera} onPick={(camera) => setF({ ...f, camera })} />
+                  </Section>
+                </div>
+              )}
               <div className="anim-rise grid gap-4 md:grid-cols-2" style={delay(140)}>
                 <Section title="화각" sub={s.focalFallbackRatio > 0.2 ? '35mm 환산 (일부는 실제 초점거리)' : '35mm 환산'}>
                   <HBarList data={s.focalBins} labelWidth={80} monoLabels />
                 </Section>
-                <Section title="렌즈" sub={`${formatInt(lensKinds)}종`}>
+                <Section title="렌즈" sub={`${formatInt(s.lensKinds)}종`}>
                   <HBarList data={s.lensShares} labelWidth={190} />
                 </Section>
                 <Section title="조리개" sub="가까운 스톱으로 묶음">
@@ -172,6 +180,13 @@ export function Dashboard({ p }: { p: ExifParser }) {
                   <StopColumns data={s.shutterStops} />
                 </Section>
               </div>
+              {s.daily && (
+                <div className="anim-rise" style={delay(170)}>
+                  <Section title="일별 촬영량" sub={<>최근 53주 중 찍은 날 <span className="num font-medium text-ink">{formatInt(s.daily.counts.filter((n) => n > 0).length)}</span>일</>}>
+                    <DailyCalendar daily={s.daily} />
+                  </Section>
+                </div>
+              )}
               <div className="anim-rise" style={delay(200)}>
                 <Section
                   title="촬영 시간대와 요일"

@@ -17,8 +17,18 @@ export const SCREEN = {
 export type ScreenPalette = (typeof SCREEN)[ScreenTheme]
 
 export const CARD_THEMES = {
-  dark: { bg: '#0A0B0A', text: '#F2F5F2', t2: '#A3A9A3', t3: '#7F817F', line: '#262926', track: '#1E201E', accent: '#3DC963' },
-  light: { bg: '#F3F5F3', text: '#0A0B0A', t2: '#6D6E6D', t3: '#6D6E6D', line: '#DDDFDD', track: '#DDDFDD', accent: '#166534' },
+  dark: {
+    bg: '#0A0B0A', text: '#F2F5F2', t2: '#A3A9A3', t3: '#7F817F', line: '#262926', track: '#1E201E', accent: '#3DC963',
+    /** Camera segments, most used first; the last is OTHER. */
+    seg: ['#5BE07F', '#2E9E4E', '#1A5C2E', '#4A4D4A'],
+    /** Daily cells for levels 1–4. */
+    heat: ['#1D4A2A', '#24733A', '#2FA04D', '#3DC963'],
+  },
+  light: {
+    bg: '#F3F5F3', text: '#0A0B0A', t2: '#6D6E6D', t3: '#6D6E6D', line: '#DDDFDD', track: '#DDDFDD', accent: '#166534',
+    seg: ['#0F4A25', '#2E8A4C', '#7CC594', '#B9BCB9'],
+    heat: ['#B5D9C0', '#7DB892', '#3C8F57', '#166534'],
+  },
 } as const
 
 export const FONT_MONO = '"IBM Plex Mono", ui-monospace, monospace'

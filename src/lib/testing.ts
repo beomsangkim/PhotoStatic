@@ -27,6 +27,7 @@ export function shot(p: Partial<Shot> = {}): Shot {
     iso: 400,
     year: 2025,
     month: 3,
+    day: 14,
     hour: 18,
     weekday: 5,
     fileCount: 1,
