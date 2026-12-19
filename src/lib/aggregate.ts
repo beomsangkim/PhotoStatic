@@ -2,6 +2,7 @@ import type { CameraStat, CardData, CardTheme, Filters, Share, Shot, Stats } fro
 import { APERTURE_STOPS, FOCAL_BINS, SHUTTER_STOPS, apertureStopIndex, focalBinIndex, shutterStopIndex } from './bins'
 import { formatPeriod, formatYm } from './format'
 import { UNKNOWN_LENS } from './normalize'
+import { MAX_STR } from './shareLink'
 import { SHAPE_MAX, dailyWindow, packLevels, toLevels } from './daily'
 
 export interface OptionItem<T = string> {
@@ -187,18 +188,32 @@ const relative = (a: number[]) => {
   return a.map((v) => (max ? Math.round((v / max) * SHAPE_MAX) : 0))
 }
 
+/** Card strings travel in the share link, which rejects anything longer than MAX_STR. */
+function clip(s: string): string
+function clip(s: string | null): string | null
+function clip(s: string | null): string | null {
+  const max = MAX_STR
+  if (s === null || s.length <= max) return s
+  let out = ''
+  for (const ch of s) {
+    if (out.length + ch.length > max - 1) break
+    out += ch
+  }
+  return out + '…'
+}
+
 export function toCardData(stats: Stats, label: string | null, theme: CardTheme): CardData {
   const focalTop = stats.focalBins
     .filter((b) => b.count > 0)
     .sort((a, b) => b.count - a.count)
     .slice(0, 4)
     .map(({ label, pct }) => ({ label, pct }))
-  const cameras = stats.cameras.slice(0, 3).map(({ label, pct }) => ({ label, pct }))
+  const cameras = stats.cameras.slice(0, 3).map(({ label, pct }) => ({ label: clip(label), pct }))
   const rest = stats.cameras.slice(3).reduce((a, c) => a + c.count, 0)
   if (rest) cameras.push({ label: 'OTHER', pct: pct(rest, stats.shots) })
   return {
     v: 2,
-    period: formatPeriod(stats.period),
+    period: clip(formatPeriod(stats.period)),
     shots: stats.shots,
     days: stats.shootingDays,
     cameraCount: stats.cameras.length,
@@ -213,8 +228,8 @@ export function toCardData(stats: Stats, label: string | null, theme: CardTheme)
     daily: stats.daily && { end: stats.daily.end, levels: packLevels(toLevels(stats.daily.counts)) },
     iso: stats.iso?.median ?? null,
     shutter: stats.topShutterStop?.label ?? null,
-    lens: stats.topLens?.label ?? null,
-    filterLabel: label,
+    lens: clip(stats.topLens?.label ?? null),
+    filterLabel: clip(label),
     theme,
   }
 }

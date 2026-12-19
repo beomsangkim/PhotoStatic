@@ -73,3 +73,13 @@ describe('decodeCard bounds', () => {
     expect(decodeCard(enc(base))).not.toBeNull()
   })
 })
+
+describe('shareLink hardening', () => {
+  it('rejects bidi overrides and control characters in labels', () => {
+    expect(decodeCard(encodeCard({ ...card, lens: 'evil\u202eabc' }))).toBeNull()
+    expect(decodeCard(encodeCard({ ...card, cameras: [{ label: 'a\u0000b', pct: 10 }] }))).toBeNull()
+  })
+  it('rejects oversized hashes without decoding them', () => {
+    expect(readCardFromHash('#c=' + 'A'.repeat(20000))).toBeNull()
+  })
+})

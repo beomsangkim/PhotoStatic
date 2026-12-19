@@ -1,6 +1,7 @@
 import type { CardData } from '../types/exif'
 import { APERTURE_STOPS } from './bins'
 import { SHAPE_MAX, packShape, unpackLevels, unpackShape } from './daily'
+import { hasUnsafeChars } from './normalize'
 
 function toBase64Url(bytes: Uint8Array): string {
   let bin = ''
@@ -37,13 +38,17 @@ function fromTuple(t: unknown): unknown {
   }
 }
 
-const MAX_STR = 120
-const strOrNull = (v: unknown) => v === null || (typeof v === 'string' && v.length <= MAX_STR)
+/** Longest string a card field may hold; toCardData clips to this so every card it makes can be shared. */
+export const MAX_STR = 120
+/** A real link is well under 1KB; anything far longer is not worth decoding. */
+const MAX_HASH = 4096
+const safeStr = (v: unknown, max: number) => typeof v === 'string' && v.length <= max && !hasUnsafeChars(v)
+const strOrNull = (v: unknown) => v === null || safeStr(v, MAX_STR)
 const intIn = (v: unknown, lo: number, hi: number) => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi
 const intOrNull = (v: unknown, lo: number, hi: number) => v === null || intIn(v, lo, hi)
 const shapeOf = (v: unknown, len: number) => Array.isArray(v) && v.length === len && v.every((x) => intIn(x, 0, SHAPE_MAX))
 const labelled = (v: unknown, max: number, labelMax: number) =>
-  Array.isArray(v) && v.length <= max && v.every((f) => f && typeof f.label === 'string' && f.label.length <= labelMax && intIn(f.pct, 0, 100))
+  Array.isArray(v) && v.length <= max && v.every((f) => f && safeStr(f.label, labelMax) && intIn(f.pct, 0, 100))
 
 function isDaily(v: unknown): boolean {
   if (v === null) return true
@@ -78,6 +83,7 @@ function isCard(v: unknown): v is CardData {
 }
 
 export function decodeCard(s: string): CardData | null {
+  if (s.length > MAX_HASH) return null
   try {
     const parsed = fromTuple(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64Url(s))))
     return isCard(parsed) ? parsed : null
