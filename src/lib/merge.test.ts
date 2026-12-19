@@ -42,7 +42,7 @@ describe('mergeShots', () => {
   it('derives date parts and unknown lens', () => {
     const [s] = mergeShots([rec('A.JPG', base)])
     expect([s.year, s.month, s.day, s.hour, s.weekday]).toEqual([2025, 3, 14, 18, 4])
-    expect(s.lens).toBe('Unknown Lens')
+    expect(s.lens).toBe('렌즈 정보 없음')
   })
 })
 

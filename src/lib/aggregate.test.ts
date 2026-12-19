@@ -69,9 +69,9 @@ describe('computeStats', () => {
     expect(s.lensShares[0]).toEqual({ label: 'a', count: 2, pct: 25 })
     expect(s.lensShares[5]).toEqual({ label: '기타', count: 2, pct: 25 })
   })
-  it('excludes Unknown Lens from the top lens unless it is all there is', () => {
-    expect(computeStats([shot({ lens: 'Unknown Lens' }), shot({ lens: 'Unknown Lens' }), shot({ lens: 'X' })]).topLens?.label).toBe('X')
-    expect(computeStats([shot({ lens: 'Unknown Lens' })]).topLens?.label).toBe('Unknown Lens')
+  it('excludes 렌즈 정보 없음 from the top lens unless it is all there is', () => {
+    expect(computeStats([shot({ lens: '렌즈 정보 없음' }), shot({ lens: '렌즈 정보 없음' }), shot({ lens: 'X' })]).topLens?.label).toBe('X')
+    expect(computeStats([shot({ lens: '렌즈 정보 없음' })]).topLens?.label).toBe('렌즈 정보 없음')
   })
   it('builds aperture and shutter stop distributions', () => {
     const s = computeStats([shot({ fNumber: 1.8, exposureTime: 1 / 320 }), shot({ fNumber: 2, exposureTime: 1 / 250 }), shot({ fNumber: 8, exposureTime: 1 / 60 })])
@@ -102,8 +102,8 @@ describe('camera breakdown', () => {
     shot({ camera: 'SONY ILCE-7M4', lens: 'FE 35mm F1.8', focal35: 35 }),
     shot({ camera: 'SONY ILCE-7M4', lens: 'FE 35mm F1.8', focal35: 35 }),
     shot({ camera: 'SONY ILCE-7M4', lens: 'FE 85mm F1.8', focal35: 85 }),
-    shot({ camera: 'FUJIFILM X100V', lens: 'Unknown Lens', focal35: 35 }),
-    shot({ camera: null, lens: 'Unknown Lens' }),
+    shot({ camera: 'FUJIFILM X100V', lens: '렌즈 정보 없음', focal35: 35 }),
+    shot({ camera: null, lens: '렌즈 정보 없음' }),
   ]
   it('lists every camera by use with its main known lens and focal length', () => {
     const s = computeStats(shots)
@@ -150,7 +150,7 @@ describe('toCardData', () => {
     expect(toCardData(s, null, 'dark').focalTop.map((f) => f.label)).toEqual(['28–35mm', '~24mm', '50mm', '100mm+'])
   })
   it('renders missing data as nulls and empty shapes', () => {
-    const s = computeStats([shot({ year: null, month: null, day: null, hour: null, weekday: null, lens: 'Unknown Lens', focal35: null, camera: null, iso: null, exposureTime: null })])
+    const s = computeStats([shot({ year: null, month: null, day: null, hour: null, weekday: null, lens: '렌즈 정보 없음', focal35: null, camera: null, iso: null, exposureTime: null })])
     const c = toCardData(s, null, 'light')
     expect([c.period, c.peakHour, c.daily, c.iso, c.shutter, c.cameraCount]).toEqual([null, null, null, null, null, 0])
     expect(c.cameras).toEqual([])

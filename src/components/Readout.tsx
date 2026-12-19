@@ -28,7 +28,7 @@ export function ReadoutStrip({ s }: { s: Stats }) {
           {cells.map((c) => (
             <div key={c.k} className="min-w-0 px-[18px] py-4">
               <dt className="text-[13px] text-ink3">{c.k}</dt>
-              <dd className={`mt-1 truncate text-[19px] font-semibold ${c.mono ? 'num font-medium' : ''}`} title={c.v ?? undefined}>
+              <dd className={`mt-1 text-[19px] leading-snug font-semibold [overflow-wrap:anywhere] ${c.mono ? 'num font-medium' : ''}`} title={c.v ?? undefined}>
                 {c.v ?? '—'}
               </dd>
               <dd className="num mt-0.5 text-[13px] text-ink2">{c.sub ?? '\u00a0'}</dd>

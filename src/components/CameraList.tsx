@@ -23,14 +23,14 @@ export function CameraList({ cameras, active, onPick }: { cameras: CameraStat[];
               onClick={() => onPick(on ? null : c.label)}
               className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-md px-2 py-2.5 text-left hover:bg-sunken sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)_auto] ${on ? 'bg-sunken' : ''}`}
             >
-              <span className={`truncate text-sm ${i === 0 || on ? 'font-semibold' : 'font-medium'}`}>{c.label}</span>
+              <span className={`text-sm leading-snug [overflow-wrap:anywhere] ${i === 0 || on ? 'font-semibold' : 'font-medium'}`}>{c.label}</span>
               <span className="order-last col-span-2 h-2.5 rounded-[3px] bg-track sm:order-none sm:col-span-1">
                 <span className={`anim-grow-x block h-full rounded-[3px] ${i === 0 ? 'bg-accent' : 'bg-bar'}`} style={{ ...delay(120 + i * 50), width: `${(c.count / max) * 100}%` }} />
               </span>
               <span className="num text-right text-[13px] whitespace-nowrap">
                 {formatInt(c.count)} <span className="text-ink2">{c.pct}%</span>
               </span>
-              {detail.length > 0 && <span className="order-last col-span-2 text-[13px] text-ink2 sm:col-start-2 sm:col-span-2 sm:truncate">{detail.join(' · ')}</span>}
+              {detail.length > 0 && <span className="order-last col-span-2 text-[13px] text-ink2 [overflow-wrap:anywhere] sm:col-start-2 sm:col-span-2">{detail.join(' · ')}</span>}
             </button>
           </li>
         )

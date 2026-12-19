@@ -48,7 +48,7 @@ export interface Shot {
   /** Every root folder this shot's files came from (RAW and JPG may sit in different folders). */
   folders: string[]
   camera: string | null
-  /** 'Unknown Lens' when missing. */
+  /** '렌즈 정보 없음' when missing. */
   lens: string
   focal35: number | null
   focalIsFallback: boolean
@@ -109,7 +109,7 @@ export interface Stats {
   weekdays: number[]
   /** Every camera by use, most used first. */
   cameras: CameraStat[]
-  /** Known lenses (Unknown Lens excluded). */
+  /** Known lenses (렌즈 정보 없음 excluded). */
   lensKinds: number
   /** Distinct dates with at least one shot. */
   shootingDays: number

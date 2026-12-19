@@ -21,10 +21,10 @@ describe('normalizeCamera', () => {
 
 describe('normalizeLens', () => {
   it('treats empty and placeholder values as unknown', () => {
-    expect(normalizeLens('')).toBe('Unknown Lens')
-    expect(normalizeLens(undefined)).toBe('Unknown Lens')
-    expect(normalizeLens('----')).toBe('Unknown Lens')
-    expect(normalizeLens('0.0 mm f/0.0')).toBe('Unknown Lens')
+    expect(normalizeLens('')).toBe('렌즈 정보 없음')
+    expect(normalizeLens(undefined)).toBe('렌즈 정보 없음')
+    expect(normalizeLens('----')).toBe('렌즈 정보 없음')
+    expect(normalizeLens('0.0 mm f/0.0')).toBe('렌즈 정보 없음')
   })
   it('trims real names', () => {
     expect(normalizeLens(' NIKKOR Z 35mm f/1.8 S ')).toBe('NIKKOR Z 35mm f/1.8 S')
