@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, FolderOpen, Plus, RotateCcw, X } from 'lucide-react'
 import type { CardTheme, Filters, YearFilter } from '../types/exif'
 import type { ExifParser } from '../hooks/useExifParser'
@@ -8,7 +8,7 @@ import { formatHourRange, formatInt, formatPeriod } from '../lib/format'
 import { WEEKDAYS_KO } from '../lib/theme'
 import { delay } from '../lib/motion'
 import { Button, Card, Credit, Header, Section } from './ui'
-import { FolderInput } from './FolderInput'
+import { useFolderIntake } from './FolderIntake'
 import { ReadoutStrip } from './Readout'
 import { SkipList } from './SkipList'
 import { CardRail } from './CardRail'
@@ -19,7 +19,7 @@ import { HourHeatmap } from './charts/HourHeatmap'
 const ALL: Filters = { folder: null, camera: null, year: null }
 
 export function Dashboard({ p }: { p: ExifParser }) {
-  const input = useRef<HTMLInputElement>(null)
+  const intake = useFolderIntake(p.add)
   const [f, setF] = useState<Filters>(ALL)
   const [theme, setTheme] = useState<CardTheme>('dark')
   const [showSkips, setShowSkips] = useState(false)
@@ -59,7 +59,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
             <FolderOpen /> <span className="max-sm:sr-only">내 사진 분석하기</span>
           </Button>
         ) : (
-          <Button size="sm" onClick={() => input.current?.click()}>
+          <Button size="sm" onClick={intake.pick}>
             <Plus /> <span className="max-sm:sr-only">폴더 추가</span>
           </Button>
         )}
@@ -67,7 +67,7 @@ export function Dashboard({ p }: { p: ExifParser }) {
           <RotateCcw /> <span className="max-sm:sr-only">처음부터 다시</span>
         </Button>
       </Header>
-      <FolderInput ref={input} onFiles={(files) => files.length && p.add(files)} />
+      {intake.ui}
 
       <div className="mx-auto grid max-w-[1440px] gap-6 grid-cols-[minmax(0,1fr)] px-4 pt-6 pb-12 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px]">
         <main className="min-w-0 space-y-4">
@@ -130,6 +130,12 @@ export function Dashboard({ p }: { p: ExifParser }) {
               </div>
             </div>
           </Card>
+
+          {(intake.reading || intake.note) && (
+            <div role="status" className="rounded-[10px] border border-control bg-panel px-[22px] py-3.5 text-sm text-ink2">
+              {intake.reading ? '폴더를 읽는 중입니다…' : intake.note}
+            </div>
+          )}
 
           {p.error && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-control bg-panel px-[22px] py-3.5 text-sm">

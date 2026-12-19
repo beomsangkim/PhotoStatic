@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { collectFromEntries, collectFromInput, isSupported, type FileSystemEntryLike } from './collectFiles'
+import { collectFromEntries, collectFromInput, isSupported, LOOSE_ROOT, splitBySubfolder, subfolderOptions, type FileSystemEntryLike } from './collectFiles'
 
 const fileEntry = (name: string): FileSystemEntryLike => ({
   isFile: true,
@@ -60,5 +60,43 @@ describe('collectFromInput', () => {
     const g = new File(['x'], 'b.txt')
     Object.defineProperty(g, 'webkitRelativePath', { value: 'Trip/b.txt' })
     expect(collectFromInput([f, g])).toEqual([{ file: f, rootFolder: 'Trip', relPath: 'day1/a.jpg' }])
+  })
+})
+
+const inp = (rootFolder: string, relPath: string) => ({ file: new File(['x'], relPath.split('/').pop()!), rootFolder, relPath })
+
+describe('subfolderOptions', () => {
+  it('lists photo-bearing subfolders when one folder holds two or more', () => {
+    const files = [inp('Photos', '2025_Seoul/a.jpg'), inp('Photos', '2025_Seoul/day2/b.jpg'), inp('Photos', '2024_Tokyo/c.jpg'), inp('Photos', 'd.jpg')]
+    expect(subfolderOptions(files)).toEqual({
+      parent: 'Photos',
+      subs: [
+        { name: '2024_Tokyo', count: 1 },
+        { name: '2025_Seoul', count: 2 },
+      ],
+      loose: 1,
+    })
+  })
+  it('returns null for a single subfolder, several roots, or loose files', () => {
+    expect(subfolderOptions([inp('Trip', 'day1/a.jpg'), inp('Trip', 'b.jpg')])).toBeNull()
+    expect(subfolderOptions([inp('A', 'x/a.jpg'), inp('A', 'y/a.jpg'), inp('B', 'b.jpg')])).toBeNull()
+    expect(subfolderOptions([inp(LOOSE_ROOT, 'a.jpg')])).toBeNull()
+    expect(subfolderOptions([])).toBeNull()
+  })
+})
+
+describe('splitBySubfolder', () => {
+  const files = [inp('Photos', '2025_Seoul/a.jpg'), inp('Photos', '2025_Seoul/day2/b.jpg'), inp('Photos', '2024_Tokyo/c.jpg'), inp('Photos', 'd.jpg')]
+  it('turns each kept subfolder into its own folder and drops the rest', () => {
+    expect(splitBySubfolder(files, ['2025_Seoul'], false).map((f) => [f.rootFolder, f.relPath])).toEqual([
+      ['2025_Seoul', 'a.jpg'],
+      ['2025_Seoul', 'day2/b.jpg'],
+    ])
+  })
+  it('keeps photos sitting directly in the parent under the parent name', () => {
+    expect(splitBySubfolder(files, ['2024_Tokyo'], true).map((f) => [f.rootFolder, f.relPath])).toEqual([
+      ['2024_Tokyo', 'c.jpg'],
+      ['Photos', 'd.jpg'],
+    ])
   })
 })

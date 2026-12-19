@@ -49,6 +49,8 @@ export function toParse(s: ParserState): InputFile[] {
 export function parserReducer(s: ParserState, a: ParserAction): ParserState {
   switch (a.type) {
     case 'queue': {
+      // Real folders replace the sample instead of mixing with it.
+      if (s.isSample) s = initialState
       const have = new Set(s.pending.map(fileKeyOf))
       const add = a.files.filter((f) => !have.has(fileKeyOf(f)) && have.add(fileKeyOf(f)))
       return { ...s, pending: [...s.pending, ...add], error: null }

@@ -56,6 +56,11 @@ describe('parserReducer', () => {
     s = parserReducer(s, { type: 'reset' })
     expect(s).toEqual(initialState)
   })
+  it('drops the sample when real folders come in', () => {
+    const sample = parserReducer(initialState, { type: 'loadSample', records: [rec('a.jpg', {})], skipped: [] })
+    const s = parserReducer(sample, { type: 'queue', files: [input('Trip', 'b.jpg')] })
+    expect([s.records.length, s.isSample, s.pending.length]).toEqual([0, false, 1])
+  })
 })
 
 describe('parser failure', () => {

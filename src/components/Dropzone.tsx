@@ -1,44 +1,20 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { FolderOpen, Lock, Plus, X } from 'lucide-react'
 import type { ExifParser } from '../hooks/useExifParser'
-import { collectFromEntries, type FileSystemEntryLike } from '../lib/collectFiles'
 import { formatInt } from '../lib/format'
 import { generateSample } from '../lib/sample'
 import { Button, Card, Credit, Header } from './ui'
-import { FolderInput } from './FolderInput'
-
-const NO_PHOTOS = '사진 파일을 찾지 못했습니다. JPG, HEIC, RAW 파일이 든 폴더인지 확인해 주십시오'
+import { useFolderIntake } from './FolderIntake'
 const FORMATS = 'JPG · HEIC · TIFF · NEF · ARW · CR2 · CR3 · RAF · DNG'
 
 export function Dropzone({ p }: { p: ExifParser }) {
-  const input = useRef<HTMLInputElement>(null)
-  const [over, setOver] = useState(false)
-  const [reading, setReading] = useState(false)
-  const [note, setNote] = useState<string | null>(null)
+  const { pick, dragging, reading, note, ui } = useFolderIntake(p.queue)
 
   const groups = useMemo(() => {
     const m = new Map<string, number>()
     for (const f of p.pending) m.set(f.rootFolder, (m.get(f.rootFolder) ?? 0) + 1)
     return [...m]
   }, [p.pending])
-
-  const onDrop = async (e: React.DragEvent) => {
-    e.preventDefault()
-    setOver(false)
-    const entries = Array.from(e.dataTransfer.items)
-      .map((it) => it.webkitGetAsEntry?.() as FileSystemEntryLike | null)
-      .filter((x): x is FileSystemEntryLike => !!x)
-    setReading(true)
-    try {
-      const files = await collectFromEntries(entries)
-      setNote(files.length ? null : NO_PHOTOS)
-      if (files.length) p.queue(files)
-    } catch {
-      setNote('폴더를 읽지 못했습니다. [폴더 선택] 버튼으로 다시 넣어 주십시오')
-    } finally {
-      setReading(false)
-    }
-  }
 
   return (
     <div className="min-h-dvh">
@@ -48,20 +24,15 @@ export function Dropzone({ p }: { p: ExifParser }) {
         <p className="mt-2 text-base text-ink2">카메라, 렌즈, 화각, 조리개, 셔터, ISO, 촬영 시간대를 사진 정보(EXIF)에서 읽어 집계합니다.</p>
 
         <div
-          onDragOver={(e) => {
-            e.preventDefault()
-            setOver(true)
-          }}
-          onDragLeave={() => setOver(false)}
-          onDrop={onDrop}
-          className={`mt-8 flex flex-col items-center gap-2 rounded-[10px] border-2 border-dashed px-6 py-12 text-center transition-colors ${over ? 'border-ink bg-sunken' : 'border-control bg-panel'}`}
+          className={`mt-8 flex flex-col items-center gap-2 rounded-[10px] border-2 border-dashed px-6 py-12 text-center transition-colors ${dragging ? 'border-ink bg-sunken' : 'border-control bg-panel'}`}
         >
           <FolderOpen className="size-8 text-ink2" strokeWidth={1.5} aria-hidden />
-          <div className="mt-1 text-base font-semibold">{reading ? '폴더를 읽는 중입니다…' : '폴더를 여기에 끌어다 놓으십시오'}</div>
-          <div className="text-sm text-ink2">여러 폴더를 한 번에 넣을 수 있으며, 하위 폴더까지 읽습니다</div>
-          <Button className="mt-3" onClick={() => input.current?.click()}>
+          <div className="mt-1 text-base font-semibold">{reading ? '폴더를 읽는 중입니다…' : '폴더를 이 화면에 끌어다 놓으십시오'}</div>
+          <div className="text-sm text-ink2">여러 폴더를 한꺼번에 끌어 올 수 있으며, 하위 폴더까지 읽습니다</div>
+          <Button className="mt-3" onClick={pick}>
             <Plus /> 폴더 선택
           </Button>
+          <div className="text-[13px] text-ink2">상위 폴더를 고르면 그 안의 폴더를 여러 개 골라 넣을 수 있습니다</div>
           <div className="mt-2 text-[13px] text-ink3">지원 형식: <span className="num">{FORMATS}</span></div>
           {reading && <div className="indeterminate mt-3 h-0.5 w-40 rounded-full bg-line" aria-hidden />}
           {p.error && (
@@ -71,7 +42,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
           )}
           {note && <div role="status" className="mt-2 text-sm text-ink2">{note}</div>}
         </div>
-        <FolderInput ref={input} onFiles={(f) => (f.length ? (setNote(null), p.queue(f)) : setNote(NO_PHOTOS))} />
+        {ui}
 
         <Card className="mt-4 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex flex-wrap items-center gap-2">

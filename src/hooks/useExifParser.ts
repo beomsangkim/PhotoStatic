@@ -49,6 +49,8 @@ export function useExifParser() {
     /** Queues and parses immediately (used for "폴더 추가" on the dashboard). */
     add: useCallback(
       (files: InputFile[]) => {
+        // A sample on screen is dropped first so real photos never mix with it.
+        if (stateRef.current.isSample) dispatch({ type: 'reset' })
         const s = parserReducer(stateRef.current, { type: 'queue', files })
         run(toParse(s))
       },

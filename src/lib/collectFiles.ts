@@ -57,3 +57,39 @@ export function collectFromInput(files: FileList | File[]): InputFile[] {
     return [{ file, rootFolder: parts[0], relPath: parts.slice(1).join('/') }]
   })
 }
+
+export interface SubfolderOptions {
+  parent: string
+  /** First-level subfolders that hold photos, sorted by name. */
+  subs: { name: string; count: number }[]
+  /** Photos sitting directly in the parent folder. */
+  loose: number
+}
+
+/** When one folder holding two or more photo subfolders was added, lists them so the user can pick. */
+export function subfolderOptions(files: InputFile[]): SubfolderOptions | null {
+  if (!files.length) return null
+  const parent = files[0].rootFolder
+  if (parent === LOOSE_ROOT || files.some((f) => f.rootFolder !== parent)) return null
+  const counts = new Map<string, number>()
+  let loose = 0
+  for (const f of files) {
+    const i = f.relPath.indexOf('/')
+    if (i < 0) loose++
+    else counts.set(f.relPath.slice(0, i), (counts.get(f.relPath.slice(0, i)) ?? 0) + 1)
+  }
+  if (counts.size < 2) return null
+  const subs = [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name))
+  return { parent, subs, loose }
+}
+
+/** Makes each kept subfolder its own folder; photos directly in the parent stay under it if keepLoose. */
+export function splitBySubfolder(files: InputFile[], keep: string[], keepLoose: boolean): InputFile[] {
+  const kept = new Set(keep)
+  return files.flatMap((f) => {
+    const i = f.relPath.indexOf('/')
+    if (i < 0) return keepLoose ? [f] : []
+    const sub = f.relPath.slice(0, i)
+    return kept.has(sub) ? [{ file: f.file, rootFolder: sub, relPath: f.relPath.slice(i + 1) }] : []
+  })
+}
