@@ -5,10 +5,15 @@ import { formatInt } from '../lib/format'
 import { generateSample } from '../lib/sample'
 import { Button, Card, Credit, Header } from './ui'
 import { useFolderIntake } from './FolderIntake'
+const Kbd = ({ children }: { children: string }) => (
+  <kbd className="rounded border border-control bg-panel px-1.5 py-0.5 font-sans text-[12px] font-semibold text-ink">{children}</kbd>
+)
+
 const FORMATS = 'JPG · HEIC · TIFF · NEF · ARW · CR2 · CR3 · RAF · DNG'
 
 export function Dropzone({ p }: { p: ExifParser }) {
   const { pick, pickPhotos, mobile, dragging, reading, note, ui } = useFolderIntake(p.queue)
+  const mac = useMemo(() => /Mac/i.test(navigator.userAgent), [])
 
   const groups = useMemo(() => {
     const m = new Map<string, number>()
@@ -38,12 +43,30 @@ export function Dropzone({ p }: { p: ExifParser }) {
           ) : (
             <>
               <FolderOpen className="size-8 text-ink2" strokeWidth={1.5} aria-hidden />
-              <div className="mt-1 text-base font-semibold">{reading ? '폴더를 읽는 중입니다…' : '폴더를 이 화면에 끌어다 놓으십시오'}</div>
-              <div className="text-sm text-ink2">여러 폴더를 한꺼번에 끌어 올 수 있으며, 하위 폴더까지 읽습니다</div>
-              <Button className="mt-3" onClick={pick}>
-                <Plus /> 폴더 선택
-              </Button>
-              <div className="text-[13px] text-ink2">상위 폴더를 고르면 그 안의 폴더를 여러 개 골라 넣을 수 있습니다</div>
+              <div className="mt-1 text-lg font-semibold">{reading ? '폴더를 읽는 중입니다…' : '사진 폴더를 이 화면에 끌어다 놓으십시오'}</div>
+              <div className="text-sm text-ink2">하위 폴더 속 사진까지 모두 읽습니다</div>
+              <div className="mt-5 grid w-full max-w-[600px] gap-3 text-left sm:grid-cols-2">
+                <div className="rounded-lg border border-line bg-sunken p-4">
+                  <div className="text-[13px] font-semibold text-ink3">여러 폴더를 한 번에</div>
+                  <div className="mt-1 text-[15px] font-semibold">끌어다 놓기</div>
+                  <ol className="mt-2 grid gap-1 text-sm text-ink2">
+                    <li>
+                      1. {mac ? 'Finder' : '탐색기'}에서 <Kbd>{mac ? '⌘ Command' : 'Ctrl'}</Kbd> 키를 누른 채 폴더를 여러 개 클릭합니다
+                    </li>
+                    <li>2. 고른 폴더를 이 화면 아무 곳에나 끌어다 놓습니다</li>
+                  </ol>
+                </div>
+                <div className="rounded-lg border border-line bg-sunken p-4">
+                  <div className="text-[13px] font-semibold text-ink3">한 번에 폴더 하나</div>
+                  <div className="mt-1 text-[15px] font-semibold">폴더 선택 버튼</div>
+                  <p className="mt-2 text-sm text-ink2">
+                    브라우저 선택 창은 폴더를 하나만 고를 수 있습니다. 여러 폴더가 든 상위 폴더를 고르면 그 안에서 넣을 폴더를 체크해 고를 수 있습니다.
+                  </p>
+                  <Button className="mt-3" onClick={pick}>
+                    <Plus /> 폴더 선택
+                  </Button>
+                </div>
+              </div>
             </>
           )}
           <div className="mt-2 text-[13px] text-ink3">지원 형식: <span className="num">{FORMATS}</span></div>
@@ -70,6 +93,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
                 </button>
               </span>
             ))}
+            {groups.length > 0 && !mobile && <span className="w-full text-[13px] text-ink3">폴더를 더 끌어다 놓거나 [폴더 선택]을 다시 누르면 계속 추가됩니다</span>}
           </div>
           <div className="flex gap-2">
             <Button onClick={() => p.loadSample(generateSample())}>샘플 데이터로 미리보기</Button>
@@ -81,7 +105,7 @@ export function Dropzone({ p }: { p: ExifParser }) {
 
         <ol className="mt-10 grid gap-6 sm:grid-cols-3">
           {[
-            mobile ? ['01', '사진 고르기', '[사진 선택]으로 앨범에서 고릅니다'] : ['01', '폴더 넣기', '끌어다 놓거나 [폴더 선택]을 누릅니다'],
+            mobile ? ['01', '사진 고르기', '[사진 선택]으로 앨범에서 고릅니다'] : ['01', '폴더 넣기', '여러 폴더는 한꺼번에 끌어다 놓습니다'],
             ['02', '결과 보기', '폴더, 카메라, 연도별로 나눠 봅니다'],
             ['03', '카드 저장', 'PNG로 저장하거나 QR로 휴대폰에 보냅니다'],
           ].map(([n, t, d]) => (
