@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>EXIF LOG — 카메라 섹션 목업</title>
+<style>
+@font-face{font-family:Pretendard;src:url(../../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2) format("woff2");font-weight:45 920}
+@font-face{font-family:Plex;src:url(../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{background:#EEF0F2;color:#16181B;font:15px/1.5 Pretendard,system-ui;padding:32px;width:980px;word-break:keep-all}
+.card{background:#fff;border:1px solid #D6DADF;border-radius:10px;padding:20px 22px}
+.num{font-family:Plex,monospace;font-variant-numeric:tabular-nums}
+h2{font-size:16px;font-weight:600}.sub{font-size:13px;color:#5E6570;margin-left:8px;font-weight:400}
+.k{font-size:13px;color:#5E6570}
+.row{display:grid;grid-template-columns:200px 1fr 130px;gap:16px;align-items:center;padding:10px 0;border-top:1px solid #ECEEF1}
+.bar{height:10px;background:#ECEEF1;border-radius:2px}.bar i{display:block;height:100%;background:#18803F;border-radius:2px}
+.lens{grid-column:2/4;font-size:13px;color:#4A515C;margin-top:-4px}
+.tag{font-size:12px;color:#4A515C;border:1px solid #D6DADF;border-radius:4px;padding:1px 6px;margin-left:6px}
+.note{margin-top:14px;font-size:13px;color:#4A515C}
+</style></head><body>
+<div class="card" style="margin-bottom:16px">
+ <div class="k">요약 (Readout) — 지금은 1위 카메라만 보입니다</div>
+ <div style="display:flex;gap:40px;margin-top:10px">
+  <div><div class="k">카메라</div><div style="font-size:17px;font-weight:600">3대 <span style="font-weight:400;color:#4A515C">· 주력 SONY ILCE-7M4 48%</span></div></div>
+  <div><div class="k">렌즈</div><div style="font-size:17px;font-weight:600">7종 <span style="font-weight:400;color:#4A515C">· 주력 FE 35mm F1.8</span></div></div>
+ </div>
+</div>
+<div class="card">
+ <h2>카메라<span class="sub">3대 · 막대는 전체 사진 중 비율</span></h2>
+ <div style="margin-top:12px">
+ <div class="row"><b style="font-weight:600">SONY ILCE-7M4</b><div class="bar"><i style="width:48%"></i></div><span class="num" style="text-align:right">2,310 <span style="color:#5E6570">48%</span></span>
+  <div></div><div class="lens">주 렌즈 FE 35mm F1.8 (61%) · 렌즈 4종 · 주 화각 35mm</div></div>
+ <div class="row"><b style="font-weight:600">FUJIFILM X100V<span class="tag">렌즈 일체형</span></b><div class="bar"><i style="width:32%"></i></div><span class="num" style="text-align:right">1,540 <span style="color:#5E6570">32%</span></span>
+  <div></div><div class="lens">FUJINON 23mm F2 · 주 화각 35mm</div></div>
+ <div class="row"><b style="font-weight:600">RICOH GR IIIx<span class="tag">렌즈 일체형</span></b><div class="bar"><i style="width:20%"></i></div><span class="num" style="text-align:right">962 <span style="color:#5E6570">20%</span></span>
+  <div></div><div class="lens">GR 26.1mm F2.8 · 주 화각 40mm</div></div>
+ </div>
+ <div class="note">행을 누르면 그 카메라로 필터가 걸립니다 (위쪽 카메라 필터와 같은 동작).</div>
+</div>
+</body></html>

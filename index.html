@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="사진 폴더의 EXIF로 촬영 습관을 봅니다. 사진은 서버로 전송되지 않습니다." />
+    <meta name="author" content="@pic_beom" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="color-scheme" content="only light" />
+    <script>
+      try { if (localStorage.getItem("exif-log-theme") === "dark") document.documentElement.dataset.theme = "dark" } catch (e) {}
+    </script>
+    <title>EXIF LOG</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
